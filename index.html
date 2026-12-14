@@ -47,10 +47,10 @@
                     <div class="flex items-center gap-2">
                         <h1 class="text-lg sm:text-xl font-bold tracking-tight">ระบบสแกนตารางกะ & เตรียมข้อมูลคีย์ลง Webtime</h1>
                         <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-400/20 text-amber-200 border border-amber-300/30">
-                            WebKa.aspx Day-Map OCR
+                            WebKa.aspx Multi-Scan
                         </span>
                     </div>
-                    <p class="text-xs text-rose-100 opacity-90">สแกนสะสมหลายรูป &rarr; จับคู่กะตามเลขวันตรงๆ &rarr; กรองช่วงวันตามเดือน &rarr; Auto-Fill ลง WebKa.aspx</p>
+                    <p class="text-xs text-rose-100 opacity-90">สแกนสะสมหลายรูป &rarr; แปลงรหัสกะ 4 หลัก &rarr; กรองช่วงวันตามเดือน &rarr; Auto-Fill ลง WebKa.aspx</p>
                 </div>
             </div>
 
@@ -158,7 +158,7 @@
                             <i data-lucide="camera" class="w-7 h-7"></i>
                         </div>
                         <p class="text-sm sm:text-base font-bold text-slate-800">คลิกเพื่อถ่ายภาพ หรือลากไฟล์ตารางกะมาวางที่นี่</p>
-                        <p class="text-xs text-slate-500 mt-1 max-w-md">ถ่ายให้เห็นรหัสพนักงาน 6 หลัก หัวเดือน และรหัสกะชัดเจน (แนะนำแบ่งสแกนทีละ 2–3 คนหากลายมือแน่น)</p>
+                        <p class="text-xs text-slate-500 mt-1 max-w-md">ถ่ายให้เห็นรหัสพนักงาน 6 หลัก หัวเดือน และรหัสกะชัดเจน (เช่น 81, 82, 91, 41, 51, 61)</p>
                         <div class="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-medium shadow-sm">
                             <i data-lucide="upload" class="w-3.5 h-3.5"></i>
                             <span>เลือกไฟล์รูปภาพ</span>
@@ -173,7 +173,7 @@
                         <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
                             <div class="text-xs text-slate-500 flex items-center gap-1.5">
                                 <i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i>
-                                <span>สแกนแล้วจะจับคู่กะรายวันและสะสมเข้าตารางด้านล่างให้อัตโนมัติ</span>
+                                <span>สแกนแล้วจะรวมรายชื่อเข้าตารางสะสมด้านล่างให้อัตโนมัติ</span>
                             </div>
                             <button id="scanBtn" onclick="analyzeScheduleImage()"
                                     class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-sm transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
@@ -186,8 +186,8 @@
                     <div id="scanLoading" class="hidden py-8 text-center space-y-3">
                         <div class="inline-block w-10 h-10 border-4 border-rose-200 border-t-rose-600 rounded-full animate-spin"></div>
                         <div>
-                            <p class="text-sm font-bold text-slate-800">กำลังอ่านลายมือ รหัส 6 หลัก และจับคู่กะรายวัน...</p>
-                            <p class="text-xs text-slate-500 mt-0.5">ตรวจสอบแถวหลัก รอยขีดฆ่า และเทียบรหัสกะเป็นรหัส Webtime 4 หลัก</p>
+                            <p class="text-sm font-bold text-slate-800">กำลังอ่านลายมือ รหัส 6 หลัก และหัวเดือน...</p>
+                            <p class="text-xs text-slate-500 mt-0.5">ตรวจสอบความคมชัดและเทียบรหัสกะย่อเป็นรหัส Webtime 4 หลัก</p>
                         </div>
                     </div>
                 </div>
@@ -640,6 +640,7 @@
             document.getElementById("dropZone").classList.remove("hidden");
         }
 
+        // ข้อ 1 & ข้อ 2: อ่านรหัส 6 หลักแม่นยำขึ้น ลดการเดาเลข 61 เป็น V และส่งภาพความละเอียดสูง
         async function analyzeScheduleImage() {
             if (!state.imageBase64) {
                 showToast("กรุณาอัปโหลดรูปภาพตารางกะก่อน", "error");
@@ -662,14 +663,16 @@
                 .join("\n");
 
             const systemPrompt = `คุณคือผู้เชี่ยวชาญการอ่านตารางกะการทำงาน (Shift Schedule OCR) ของร้านอาหาร Sukishi
-อ่านรูปภาพตารางกะทีละคนและทีละเลขวันอย่างแม่นยำ ห้ามเลื่อนช่องกะของวันถัดไปเมื่อมีช่องว่างหรือรอยขีดฆ่า
+อ่านรูปภาพตารางกะอย่างละเอียดสูงสุด ทีละแถว ทีละคอลัมน์ และส่งออกเป็น JSON ตาม schema เท่านั้น
 
-กฎสำคัญ:
-1. พนักงานแต่ละคนอาจมีแถวย่อย Change / Brake / OT ต่อท้าย ให้ดึงรหัสกะจากแถวหลักของคนนั้น และหากมีการขีดฆ่าแล้วเขียนรหัสใหม่ทับ ให้อ่านรหัสใหม่ที่ถูกต้อง
-2. คืนค่ากะของแต่ละคนในรูป "dayShifts" เป็น Object ที่ระบุเลขวันชัดเจน เช่น {"21": "61", "26": "V", "28": "61", "10": "81"} เพื่อให้ตรงกับหัวตาราง 100%
-3. แยก "empId" (รหัสพนักงาน เช่น 565206, 572441, 610161, 611202, 690207) ออกจากชื่อเสมอ
-4. หากวันไหนมีรอยขีดฆ่า ลายมือทับซ้อน หรืออ่านไม่ชัวร์ ให้ใส่เลขวันนั้น (เช่น "10", "26") ลงใน "uncertainDays"
-5. แปลงรหัสย่อตามตารางนี้:
+กฎสำคัญห้ามผิดพลาด:
+1. รหัสพนักงาน (empId): ต้องแยกตัวเลขรหัสพนักงาน (เช่น 6 หลัก เช่น 169401, 555164, 565206) ออกจากชื่อ-นามสกุลให้ชัดเจน หากอยู่คอลัมน์แยกหรืออยู่หน้าชื่อ ให้นำมาใส่ในฟิลด์ "empId" เสมอ ห้ามปล่อยว่างหากมีตัวเลขรหัสปรากฏในแถวนั้น
+2. รหัสกะ (ห้ามเดาหรือสับสนตัวเลขกับตัวอักษร):
+   - รหัสตัวเลข 2 หลัก เช่น "61", "81", "82", "91", "41", "51" ต้องอ่านเป็นตัวเลขให้ตรงก่อน แล้วค่อยแปลงตามตารางจับคู่ด้านล่าง
+   - ห้ามอ่านตัวเลข "61" เป็นตัวอักษร "V" โดยพลการ หากลายมือหรือตัวพิมพ์ไม่ชัดจนแยกไม่ออกระหว่าง "61" กับ "V" หรืออ่านไม่ออก ให้ใส่ค่าที่เห็นเบื้องต้นและใส่ index ของวันนั้นลงใน "uncertainIndices" เสมอ
+3. หัวเดือนและช่วงวันที่: ให้อ่านชื่อเดือนที่หัวตาราง/ใบกะ (เช่น ธันวาคม / ธ.ค. หรือ พฤศจิกายน / พ.ย.) ใส่ใน "period" และอ่านเลขวันที่ทุกคอลัมน์ใน "days"
+
+ตารางจับคู่รหัสกะ:
 ${legendText}`;
 
             const responseSchema = {
@@ -686,10 +689,10 @@ ${legendText}`;
                                 empId: { type: "STRING" },
                                 name: { type: "STRING" },
                                 dept: { type: "STRING" },
-                                dayShifts: { type: "OBJECT" },
-                                uncertainDays: { type: "ARRAY", items: { type: "STRING" } }
+                                shifts: { type: "ARRAY", items: { type: "STRING" } },
+                                uncertainIndices: { type: "ARRAY", items: { type: "INTEGER" } }
                             },
-                            required: ["name", "dayShifts"]
+                            required: ["name", "shifts"]
                         }
                     }
                 },
@@ -725,40 +728,8 @@ ${legendText}`;
                 const rawText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
                 if (!rawText) throw new Error("AI ไม่ส่งข้อมูล JSON กลับมา");
                 const parsed = JSON.parse(rawText);
-
-                const daysList = Array.isArray(parsed.days) && parsed.days.length > 0
-                    ? parsed.days.map(d => String(d).trim())
-                    : [];
-
-                const normalizedData = {
-                    period: parsed.period,
-                    days: daysList,
-                    dayNames: parsed.dayNames,
-                    employees: (parsed.employees || []).map(emp => {
-                        const mapObj = emp.dayShifts || {};
-                        const shifts = daysList.map(d => {
-                            const key = String(parseInt(d, 10) || d).trim();
-                            const val = mapObj[key] ?? mapObj[d] ?? "";
-                            return normalizeShiftCode(val);
-                        });
-                        const uncertainIndices = [];
-                        (emp.uncertainDays || []).forEach(ud => {
-                            const uKey = String(parseInt(ud, 10) || ud).trim();
-                            const idx = daysList.findIndex(d => (String(parseInt(d, 10) || d).trim()) === uKey);
-                            if (idx !== -1 && !uncertainIndices.includes(idx)) uncertainIndices.push(idx);
-                        });
-                        return {
-                            empId: emp.empId || "",
-                            name: emp.name || "",
-                            dept: emp.dept || "ทั่วไป",
-                            shifts,
-                            uncertainIndices
-                        };
-                    })
-                };
-
-                applyExtractedSchedule(normalizedData, true);
-                showToast(`อ่านตารางกะแบบจับคู่รายวันสำเร็จ (${normalizedData.employees.length} คน)`, "success");
+                applyExtractedSchedule(parsed, true);
+                showToast(`สะสมข้อมูลจากรูปสำเร็จ (${parsed.employees?.length || 0} คน)`, "success");
             } catch (err) {
                 console.error("OCR Error:", err);
                 showToast("เกิดข้อผิดพลาดในการอ่านภาพ: " + err.message, "error");
@@ -798,6 +769,7 @@ ${legendText}`;
             return rule ? rule.webtimeCode : (rawCode || "").toString().trim().toUpperCase();
         }
 
+        // ข้อ 3 & ข้อ 4: สะสมรายชื่อข้ามหลายรูปภาพ + ตรวจจับหัวเดือน ธ.ค. (1-20) และ พ.ย. (21-30)
         function applyExtractedSchedule(data, appendMode = true) {
             const incomingDays = Array.isArray(data.days) && data.days.length > 0 ? data.days.map(d => String(d).trim()) : ["1", "2", "3", "4", "5"];
             const incomingDayNames = Array.isArray(data.dayNames) ? data.dayNames : incomingDays.map(() => "");
@@ -859,7 +831,7 @@ ${legendText}`;
                     const normShift = normalizeShiftCode(emp.shifts?.[i] || "");
                     if (normShift) targetEmp.shifts[masterIdx] = normShift;
 
-                    const isUncertain = (Array.isArray(emp.uncertainIndices) && emp.uncertainIndices.includes(i)) || (normShift && !resolveShiftRule(normShift));
+                    const isUncertain = (Array.isArray(emp.uncertainIndices) && emp.uncertainIndices.includes(i)) || !resolveShiftRule(normShift);
                     if (isUncertain && !targetEmp.uncertainIndices.includes(masterIdx)) {
                         targetEmp.uncertainIndices.push(masterIdx);
                     }
@@ -910,8 +882,8 @@ ${legendText}`;
                 days: ["1", "2", "3", "4", "5", "6", "7", "8"],
                 dayNames: ["อ.", "พ.", "พฤ.", "ศ.", "ส.", "อา.", "จ.", "อ."],
                 employees: [
-                    { empId: "565206", name: "มกร แซ่ออง", dept: "ทีมแก๊ส", shifts: ["8107", "8107", "8207", "OFF", "8109", "8110", "8110", "8107"], uncertainIndices: [] },
-                    { empId: "610161", name: "พนัชกร มหาผล", dept: "ทีมแก๊ส", shifts: ["8109", "OFF", "8107", "8107", "8207", "8113", "8109", "8109"], uncertainIndices: [] }
+                    { empId: "169401", name: "ธัญญารัตน์ รามอินทร์", dept: "บริการ", shifts: ["8107", "8107", "8207", "OFF", "8109", "8110", "8110", "8107"], uncertainIndices: [] },
+                    { empId: "555164", name: "ธิติมา มหายศ", dept: "ครัวซูชิ", shifts: ["8109", "OFF", "8107", "8107", "8207", "8113", "8109", "8109"], uncertainIndices: [] }
                 ]
             };
             updateDepartmentFilter();
