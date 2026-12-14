@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ระบบสแกนตารางกะ & เตรียมข้อมูลคีย์ลง Webtime</title>
+    <title>ระบบสแกนตารางกะ & เตรียมข้อมูลคีย์ลง Webtime (WebKa.aspx)</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Sarabun & Inter -->
@@ -72,18 +72,18 @@
                     <div class="flex items-center gap-2">
                         <h1 class="text-lg sm:text-xl font-bold tracking-tight">ระบบสแกนตารางกะ & เตรียมข้อมูลคีย์ลง Webtime</h1>
                         <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-400/20 text-amber-200 border border-amber-300/30">
-                            AI OCR Bridge
+                            WebKa.aspx Bridge
                         </span>
                     </div>
-                    <p class="text-xs text-rose-100 opacity-90">ถ่ายรูปตารางกะ &rarr; AI แปลงรหัสย่อเป็นรหัสกะ 4 หลัก &rarr; สร้างสคริปต์ Auto-Fill ลง RptDetailKa.aspx</p>
+                    <p class="text-xs text-rose-100 opacity-90">ถ่ายรูปตารางกะ &rarr; AI แปลงรหัสย่อเป็นรหัสกะ 4 หลัก &rarr; สร้างสคริปต์ Auto-Fill ลง WebKa.aspx</p>
                 </div>
             </div>
 
             <div class="flex items-center gap-2.5">
-                <a href="https://webtime.sukishigroup.com/Webtimet/Reports/RptDetailKa.aspx" target="_blank" rel="noopener noreferrer"
+                <a href="https://webtime.sukishigroup.com/Webtimet/work/WebKa.aspx" target="_blank" rel="noopener noreferrer"
                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium bg-white/10 hover:bg-white/20 text-white border border-white/25 transition">
                     <i data-lucide="external-link" class="w-4 h-4"></i>
-                    <span>เปิดหน้า RptDetailKa.aspx</span>
+                    <span>เปิดหน้า WebKa.aspx</span>
                 </a>
                 <button onclick="openBridgeModal()"
                         class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-amber-400 hover:bg-amber-300 text-slate-900 shadow-sm transition cursor-pointer">
@@ -102,7 +102,7 @@
                     <i data-lucide="key-round" class="w-3 h-3"></i>
                 </span>
                 <span class="font-semibold text-white">Gemini API Key:</span>
-                <span class="text-slate-400 hidden md:inline">(รองรับทั้งคีย์ขึ้นต้นด้วย AQ. และ AIza — บันทึกเฉพาะในเครื่องคุณ ไม่หลุดขึ้น GitHub)</span>
+                <span class="text-slate-400 hidden md:inline">(รองรับทั้งคีย์ AQ. และ AIza — บันทึกเฉพาะในเบราว์เซอร์ของคุณ)</span>
             </div>
             <div class="flex items-center gap-2 flex-1 sm:flex-initial max-w-md w-full">
                 <div class="relative flex-1">
@@ -135,11 +135,11 @@
                 </div>
                 <div class="text-xs sm:text-sm text-slate-600">
                     <span class="font-semibold text-slate-900">ขั้นตอนทำงาน:</span>
-                    1) ใส่ API Key ด้านบน &rarr; 2) อัปโหลดรูปตารางกะและกดให้ AI อ่าน &rarr; 3) ตรวจสอบ/แก้รหัสย่อ 2 หลัก (เช่น <code class="bg-slate-100 px-1 rounded font-mono text-rose-700 font-bold">81</code> &rarr; <code class="bg-slate-100 px-1 rounded font-mono text-slate-900 font-bold">8107</code>) &rarr; 4) สร้างสคริปต์วางใน Console (<kbd class="px-1.5 py-0.5 text-xs bg-slate-100 border border-slate-300 rounded">F12</kbd>) เพื่อกรอกข้อมูลอัตโนมัติ
+                    1) อัปโหลดรูปตารางกะและกดให้ AI อ่าน &rarr; 2) ตรวจสอบรหัสพนักงานและรหัสกะ 4 หลัก (เช่น <code class="bg-slate-100 px-1 rounded font-mono text-rose-700 font-bold">81</code> &rarr; <code class="bg-slate-100 px-1 rounded font-mono text-slate-900 font-bold">8107</code>) &rarr; 3) กด <strong>ส่งข้อมูลเข้า Webtime</strong> เพื่อนำสคริปต์ไปวางใน Console (<kbd class="px-1.5 py-0.5 text-xs bg-slate-100 border border-slate-300 rounded">F12</kbd>) ของหน้า <strong>WebKa.aspx</strong>
                 </div>
             </div>
             <button onclick="loadDemoSchedule()" class="text-xs font-medium text-rose-600 hover:text-rose-700 underline underline-offset-2 cursor-pointer">
-                โหลดข้อมูลตัวอย่าง (รหัสกะ 81/82/91/41/51)
+                โหลดข้อมูลตัวอย่าง
             </button>
         </div>
 
@@ -179,7 +179,7 @@
                             <i data-lucide="camera" class="w-7 h-7"></i>
                         </div>
                         <p class="text-sm sm:text-base font-bold text-slate-800">คลิกเพื่อถ่ายภาพ หรือลากไฟล์ตารางกะมาวางที่นี่</p>
-                        <p class="text-xs text-slate-500 mt-1 max-w-md">รองรับไฟล์ JPG, PNG, WEBP — ควรถ่ายในที่สว่างให้เห็นรหัสพนักงานและรหัสกะ (เช่น 81, 82, 91, 41, 51) ชัดเจน</p>
+                        <p class="text-xs text-slate-500 mt-1 max-w-md">รองรับไฟล์ JPG, PNG, WEBP — ควรถ่ายในที่สว่างให้เห็นรหัสพนักงาน 6 หลักและรหัสกะ (เช่น 81, 82, 91, 41, 51) ชัดเจน</p>
                         <div class="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-medium shadow-sm">
                             <i data-lucide="upload" class="w-3.5 h-3.5"></i>
                             <span>เลือกไฟล์รูปภาพ</span>
@@ -210,7 +210,7 @@
                         <div class="inline-block w-10 h-10 border-4 border-rose-200 border-t-rose-600 rounded-full animate-spin"></div>
                         <div>
                             <p class="text-sm font-bold text-slate-800">กำลังให้ AI อ่านลายมือและตารางกะ...</p>
-                            <p class="text-xs text-slate-500 mt-0.5">กำลังแยกชื่อพนักงาน วันที่ และเทียบกับรหัสกะ 81, 82, 91, 41, 51</p>
+                            <p class="text-xs text-slate-500 mt-0.5">กำลังแยกชื่อพนักงาน รหัส 6 หลัก วันที่ และเทียบกับรหัสกะ</p>
                         </div>
                     </div>
                 </div>
@@ -250,10 +250,10 @@
                     <div class="bg-amber-50 border border-amber-200/80 rounded-lg p-3 text-xs text-amber-900 space-y-1">
                         <div class="font-bold flex items-center gap-1.5">
                             <i data-lucide="lightbulb" class="w-4 h-4 text-amber-600"></i>
-                            <span>วิธีใช้งานเร็ว:</span>
+                            <span>ทิปส์สำคัญสำหรับหน้า WebKa.aspx:</span>
                         </div>
                         <p class="text-amber-800 leading-relaxed">
-                            ในตารางด้านล่าง คุณสามารถพิมพ์เลขย่อ 2 หลัก เช่น <code class="bg-white px-1 rounded border border-amber-300 font-mono font-bold">81</code> แล้วกด <kbd class="bg-white px-1 rounded border border-amber-300">Enter</kbd> ระบบจะแปลงเป็น <code class="bg-white px-1 rounded border border-amber-300 font-mono font-bold">8107</code> พร้อมเวลาให้อัตโนมัติ
+                            ในหน้า <strong>WebKa.aspx</strong> ระบบจะจับคู่จาก <strong>รหัสพนักงาน 6 หลัก</strong> และ <strong>เลขวันที่ (1-31)</strong> บนหัวตารางโดยตรง หากสแกนแล้วรหัสพนักงานช่องไหนตกหล่น สามารถพิมพ์เติมในตารางด้านล่างก่อนสร้างสคริปต์ได้เลย
                         </p>
                     </div>
                 </div>
@@ -267,7 +267,7 @@
                 <div class="flex items-center gap-2.5">
                     <span class="w-6 h-6 rounded-full bg-rose-600 text-white text-xs font-bold flex items-center justify-center">2</span>
                     <div>
-                        <h2 class="font-bold text-slate-800 text-sm sm:text-base">ตรวจสอบและแก้ไขตารางกะก่อนคีย์ลง RptDetailKa.aspx</h2>
+                        <h2 class="font-bold text-slate-800 text-sm sm:text-base">ตรวจสอบและแก้ไขตารางกะก่อนคีย์ลง WebKa.aspx</h2>
                         <p id="schedulePeriodLabel" class="text-xs text-slate-500">รอบตารางกะ: ยังไม่ได้ระบุช่วงวันที่</p>
                     </div>
                 </div>
@@ -350,7 +350,7 @@
                     </span>
                 </div>
                 <div>
-                    คลิกช่องรหัสพนักงานหรือช่องกะเพื่อแก้ไขได้โดยตรง (พิมพ์รหัสย่อ 2 หลักหรือรหัสเต็ม 4 หลักก็ได้)
+                    คลิกหัวตารางวันที่หรือช่องกะเพื่อแก้ไขได้โดยตรง
                 </div>
             </div>
         </div>
@@ -366,8 +366,8 @@
                         <i data-lucide="zap" class="w-5 h-5 fill-slate-900"></i>
                     </div>
                     <div>
-                        <h3 class="font-bold text-base sm:text-lg">ตัวช่วยคีย์ข้อมูลเข้า RptDetailKa.aspx (Auto-Fill Script)</h3>
-                        <p class="text-xs text-slate-300">ส่งรหัสกะ 4 หลัก (8107, 8207, 8109, 8110, 8113) เข้าหน้าเว็บ Webtime อัตโนมัติ</p>
+                        <h3 class="font-bold text-base sm:text-lg">ตัวช่วยคีย์ข้อมูลเข้า WebKa.aspx (Auto-Fill Script)</h3>
+                        <p class="text-xs text-slate-300">รองรับโครงสร้าง 2 แถว/คน และการแบ่งหน้าของหน้าบันทึกกะงาน WebKa.aspx</p>
                     </div>
                 </div>
                 <button onclick="closeBridgeModal()" class="text-slate-400 hover:text-white p-1 rounded-lg transition cursor-pointer">
@@ -377,24 +377,14 @@
 
             <!-- Modal Body -->
             <div class="p-6 overflow-y-auto space-y-5 text-sm">
-                <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 text-blue-900 space-y-2">
-                    <h4 class="font-bold flex items-center gap-2 text-blue-950">
-                        <i data-lucide="shield-check" class="w-5 h-5 text-blue-600"></i>
-                        <span>ทำไมต้องใช้วิธีวางสคริปต์ในหน้าเว็บ Webtime?</span>
-                    </h4>
-                    <p class="text-xs sm:text-sm leading-relaxed text-blue-800">
-                        ระบบ <strong>webtime.sukishigroup.com</strong> ป้องกันการเชื่อมต่อจากภายนอกเพื่อความปลอดภัยของข้อมูลพนักงาน การรันสคริปต์ในแท็บเบราว์เซอร์ที่คุณล็อกอินไว้แล้ว จึงทำงานได้ทันทีโดยไม่ต้องส่งรหัสผ่านออกนอกเครื่อง และให้คุณตรวจทานก่อนกดบันทึกจริง
-                    </p>
-                </div>
-
                 <!-- Step-by-step instructions -->
                 <div class="space-y-3">
-                    <h4 class="font-bold text-slate-900 text-sm">ขั้นตอนการนำข้อมูลไปกรอกอัตโนมัติ (ใช้เวลาไม่ถึง 30 วินาที):</h4>
+                    <h4 class="font-bold text-slate-900 text-sm">ขั้นตอนการใช้งานบนหน้า WebKa.aspx (บันทึกกะงาน):</h4>
                     <ol class="list-decimal list-inside space-y-2 text-xs sm:text-sm text-slate-700 bg-slate-50 p-4 rounded-xl border border-slate-200">
-                        <li>เปิดแท็บหน้าเว็บ <a href="https://webtime.sukishigroup.com/Webtimet/Reports/RptDetailKa.aspx" target="_blank" class="text-rose-600 font-semibold underline">https://webtime.sukishigroup.com/Webtimet/Reports/RptDetailKa.aspx</a> แล้วเลือกสาขา/ช่วงวันที่ให้ตรงกับตารางกะ</li>
-                        <li>กดปุ่ม <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono text-xs">F12</kbd> (หรือคลิกขวาเลือก <strong>Inspect / ตรวจสอบ</strong>) แล้วคลิกที่แท็บ <strong>Console</strong></li>
-                        <li>กดปุ่ม <strong>"คัดลอกสคริปต์"</strong> ด้านล่าง แล้วนำไปวาง (<kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono text-xs">Ctrl + V</kbd>) ในช่อง Console ของหน้า RptDetailKa.aspx แล้วกด <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono text-xs">Enter</kbd></li>
-                        <li>สคริปต์จะค้นหารหัสพนักงานและเลือก/กรอกรหัสกะ 4 หลัก (เช่น <code class="font-mono bg-slate-200 px-1 rounded">8107</code>) ให้ทีละช่อง พร้อมไฮไลต์สีเหลืองให้คุณตรวจทานก่อนกดปุ่มบันทึก</li>
+                        <li>เปิดหน้า <a href="https://webtime.sukishigroup.com/Webtimet/work/WebKa.aspx" target="_blank" class="text-rose-600 font-semibold underline">WebKa.aspx (บันทึกกะงาน)</a> เลือกเดือน/ปี และกด <strong>แสดงรายการกะงาน</strong> (แนะนำปรับจำนวนคน/หน้า เป็น 50 หรือ 100 เพื่อเติมรวดเดียว)</li>
+                        <li>กดปุ่ม <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono text-xs">F12</kbd> เปิดแท็บ <strong>Console</strong> (หากวางโค้ดครั้งแรก ให้พิมพ์ <code class="bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded font-mono font-bold">allow pasting</code> แล้วกด <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono text-xs">Enter</kbd> ก่อน)</li>
+                        <li>กดปุ่ม <strong>"คัดลอกสคริปต์"</strong> ด้านล่าง นำไปวาง (<kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono text-xs">Ctrl + V</kbd>) ใน Console แล้วกด <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono text-xs">Enter</kbd></li>
+                        <li>สคริปต์จะจับคู่ <strong>รหัสพนักงาน</strong> และ <strong>เลขวันที่ (1-31)</strong> แล้วเติมเฉพาะช่องรหัสกะแถวบนพร้อมไฮไลต์สีเหลือง (หากมีหน้า 2, 3 ให้เปลี่ยนหน้าแล้ววางสคริปต์ซ้ำได้ทันที)</li>
                     </ol>
                 </div>
 
@@ -403,22 +393,22 @@
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">จับคู่พนักงานจาก</label>
                         <select id="matchKeySelect" onchange="generateWebtimeScript()" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
-                            <option value="empId">รหัสพนักงาน (Employee ID)</option>
-                            <option value="name">ชื่อ-นามสกุลพนักงาน</option>
+                            <option value="empId">รหัสพนักงาน (แนะนำ — แม่นยำสุด)</option>
+                            <option value="name">ชื่อ-นามสกุล (สำรองกรณีไม่มีรหัส)</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">รูปแบบค่าที่จะกรอกลงช่อง</label>
-                        <select id="codeFormatSelect" onchange="generateWebtimeScript()" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
-                            <option value="webtimeCode">รหัสกะ 4 หลัก (เช่น 8107, 8207)</option>
-                            <option value="shortCode">รหัสย่อ 2 หลัก (เช่น 81, 82)</option>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">รูปแบบการจับคู่วันที่</label>
+                        <select id="dayMatchModeSelect" onchange="generateWebtimeScript()" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
+                            <option value="byDateHeader">ตามเลขวันที่บนหัวตาราง (1-31)</option>
+                            <option value="byColumnIndex">เรียงตามลำดับช่องซ้ายไปขวา</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">พฤติกรรมหลังเติมค่า (ASP.NET)</label>
-                        <select id="postbackModeSelect" onchange="generateWebtimeScript()" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
-                            <option value="safe">เติมทุกช่องก่อน (ไม่ยิง PostBack รัว)</option>
-                            <option value="triggerChange">ยิง Event change ทุกช่องทันที</option>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">รหัสวันหยุด (OFF) ใน WebKa</label>
+                        <select id="offHandlingSelect" onchange="generateWebtimeScript()" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
+                            <option value="keepCode">ใส่ตามตาราง (เช่น OFF / AL / SL)</option>
+                            <option value="skipOff">ข้ามวันหยุด OFF (แก้เฉพาะวันทำงาน)</option>
                         </select>
                     </div>
                 </div>
@@ -426,21 +416,21 @@
                 <!-- Generated Script Box -->
                 <div class="space-y-2">
                     <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold text-slate-700">โค้ด JavaScript สำหรับวางใน Console ของ RptDetailKa.aspx:</span>
+                        <span class="text-xs font-bold text-slate-700">โค้ด JavaScript สำหรับวางใน Console ของหน้า WebKa.aspx:</span>
                         <button onclick="copyGeneratedScript()" id="copyScriptBtn"
                                 class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition cursor-pointer">
                             <i data-lucide="copy" class="w-3.5 h-3.5"></i>
                             <span>คัดลอกสคริปต์</span>
                         </button>
                     </div>
-                    <textarea id="generatedScriptBox" readonly rows="9"
+                    <textarea id="generatedScriptBox" readonly rows="10"
                               class="w-full font-mono text-xs bg-slate-900 text-emerald-300 p-4 rounded-xl border border-slate-700 focus:outline-none"></textarea>
                 </div>
             </div>
 
             <!-- Modal Footer -->
             <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
-                <span class="text-xs text-slate-500">ตรวจสอบความถูกต้องของกะและวันหยุดก่อนกดบันทึกใน Webtime</span>
+                <span class="text-xs text-slate-500">ตรวจทานช่องสีเหลืองให้ครบถ้วนก่อนกดปุ่ม <strong>บันทึกกะงาน</strong> ด้านบนของหน้า WebKa.aspx</span>
                 <button onclick="closeBridgeModal()" class="px-4 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition cursor-pointer">
                     ปิดหน้าต่าง
                 </button>
@@ -464,9 +454,8 @@
         const GEMINI_MODEL = "gemini-3.5-flash-lite";
         const STORAGE_KEY_API = "sukishi_gemini_api_key_v1";
         const STORAGE_KEY_LEGEND = "sukishi_webtime_shift_legend_v2";
-        const TARGET_WEBTIME_URL = "https://webtime.sukishigroup.com/Webtimet/Reports/RptDetailKa.aspx";
+        const TARGET_WEBTIME_URL = "https://webtime.sukishigroup.com/Webtimet/work/WebKa.aspx";
 
-        // Default Shift Legend Rules (2-digit Short Code -> 4-digit Webtime Code)
         const DEFAULT_SHIFT_LEGEND = [
             { shortCode: "81", webtimeCode: "8107", timeRange: "08:00-17:00", label: "เข้างาน 08:00 เลิก 17:00", category: "morning", aliases: ["81", "8107"] },
             { shortCode: "82", webtimeCode: "8207", timeRange: "08:00-18:00", label: "เข้างาน 08:00 เลิก 18:00", category: "morning", aliases: ["82", "8207"] },
@@ -559,9 +548,9 @@
             zoomed: false,
             shiftLegend: loadShiftLegend(),
             schedule: {
-                period: "รอบวันที่ 1 - 7 (ตัวอย่าง)",
-                days: ["01", "02", "03", "04", "05", "06", "07"],
-                dayNames: ["จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส.", "อา."],
+                period: "รอบวันที่ 1 - 8 (ตัวอย่าง)",
+                days: ["1", "2", "3", "4", "5", "6", "7", "8"],
+                dayNames: ["อ.", "พ.", "พฤ.", "ศ.", "ส.", "อา.", "จ.", "อ."],
                 employees: []
             }
         };
@@ -787,8 +776,8 @@
 ${legendText}
 
 คำแนะนำการอ่านตาราง:
-1. อ่านหัวตารางวันที่ (เช่น 01, 02, 03...) และวันในสัปดาห์ (จ., อ., พ., ...) ให้ครบทุกคอลัมน์
-2. อ่านรายชื่อพนักงานทีละแถว พร้อมรหัสพนักงาน (ถ้ามีในตาราง) และแผนก (เช่น บริการ, ครัวซูชิ, ครัวร้อน, KOREAN, BAR)
+1. อ่านหัวตารางวันที่ (เช่น 1, 2, 3... หรือ 01, 02, 03...) และวันในสัปดาห์ (จ., อ., พ., ...) ให้ครบทุกคอลัมน์
+2. อ่านรายชื่อพนักงานทีละแถว พร้อมรหัสพนักงาน 6 หลัก (ถ้ามีในตาราง) และแผนก (เช่น บริการ, ครัวซูชิ, ครัวร้อน, KOREAN, BAR)
 3. สำหรับรหัสกะในแต่ละช่อง:
    - หากในภาพเขียนเลขย่อ 2 หลัก เช่น 81, 82, 91, 41, 51 ให้แปลงเป็นรหัส Webtime 4 หลักที่จับคู่ไว้ด้านบนทันที (เช่น 81 -> 8107, 82 -> 8207, 91 -> 8109, 41 -> 8110, 51 -> 8113)
    - หากในภาพเขียนรหัส 4 หลักอยู่แล้ว เช่น 8107 ให้คงเป็น 8107
@@ -917,7 +906,7 @@ ${legendText}
         }
 
         function applyExtractedSchedule(data) {
-            const days = Array.isArray(data.days) && data.days.length > 0 ? data.days : ["01", "02", "03", "04", "05", "06", "07"];
+            const days = Array.isArray(data.days) && data.days.length > 0 ? data.days : ["1", "2", "3", "4", "5", "6", "7"];
             const dayNames = Array.isArray(data.dayNames) ? data.dayNames : days.map(() => "");
 
             const employees = (data.employees || []).map(emp => {
@@ -931,7 +920,7 @@ ${legendText}
                 });
 
                 return {
-                    empId: emp.empId || "",
+                    empId: (emp.empId || "").trim(),
                     name: emp.name || "ไม่ระบุชื่อ",
                     dept: emp.dept || "ทั่วไป",
                     shifts: normalizedShifts,
@@ -955,20 +944,20 @@ ${legendText}
         // ==========================================
         function loadDemoSchedule(silent = false) {
             state.schedule = {
-                period: "รอบวันที่ 15 - 21 (ตัวอย่างรหัสกะ 81 / 82 / 91 / 41 / 51)",
-                days: ["15", "16", "17", "18", "19", "20", "21"],
-                dayNames: ["จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส.", "อา."],
+                period: "รอบวันที่ 1 - 8 (ตัวอย่างตรงกับหน้า WebKa.aspx)",
+                days: ["1", "2", "3", "4", "5", "6", "7", "8"],
+                dayNames: ["อ.", "พ.", "พฤ.", "ศ.", "ส.", "อา.", "จ.", "อ."],
                 employees: [
-                    { empId: "640112", name: "สมชาย ใจดี", dept: "บริการ", shifts: ["8107", "8107", "OFF", "8207", "8207", "8110", "8110"], uncertainIndices: [] },
-                    { empId: "650245", name: "กนกวรรณ ศรีสุข", dept: "ครัวซูชิ", shifts: ["8109", "8109", "8113", "OFF", "8113", "8113", "8109"], uncertainIndices: [2] },
-                    { empId: "660389", name: "ณัฐพล มั่นคง", dept: "ครัวร้อน", shifts: ["8113", "OFF", "8107", "8107", "8207", "8207", "8113"], uncertainIndices: [] },
-                    { empId: "660410", name: "สุนิสา แสงทอง", dept: "KOREAN", shifts: ["8110", "8110", "8109", "8109", "OFF", "AL", "8110"], uncertainIndices: [] },
-                    { empId: "670104", name: "ธนกฤต รุ่งเรือง", dept: "BAR", shifts: ["8107", "8207", "8113", "8113", "8109", "OFF", "8207"], uncertainIndices: [] }
+                    { empId: "555164", name: "ธิติมา มหายศ", dept: "บริการ", shifts: ["8107", "8107", "OFF", "8207", "8207", "8110", "8110", "8107"], uncertainIndices: [] },
+                    { empId: "555206", name: "มกร แซ่ออง", dept: "ครัวซูชิ", shifts: ["8109", "8109", "8113", "OFF", "8113", "8113", "8109", "8109"], uncertainIndices: [] },
+                    { empId: "565225", name: "กัญญาณัท เพชรรัตน์", dept: "ครัวร้อน", shifts: ["8113", "OFF", "8107", "8107", "8207", "8207", "8113", "OFF"], uncertainIndices: [] },
+                    { empId: "570034", name: "อาภัสรา ทองเพ็ง", dept: "KOREAN", shifts: ["8110", "8110", "8109", "8109", "OFF", "AL", "8110", "8110"], uncertainIndices: [] },
+                    { empId: "572086", name: "รัชดา บัวเมือง", dept: "BAR", shifts: ["8107", "8207", "8113", "8113", "8109", "OFF", "8207", "8107"], uncertainIndices: [] }
                 ]
             };
             updateDepartmentFilter();
             renderScheduleTable();
-            if (!silent) showToast("โหลดข้อมูลตัวอย่างพร้อมรหัสกะ 4 หลักเรียบร้อย", "info");
+            if (!silent) showToast("โหลดข้อมูลตัวอย่างเรียบร้อย", "info");
         }
 
         function updateDepartmentFilter() {
@@ -1023,8 +1012,11 @@ ${legendText}
             state.schedule.days.forEach((day, dIdx) => {
                 const dayName = state.schedule.dayNames[dIdx] || "";
                 headHtml += `
-                    <th class="py-2 px-1.5 text-center font-bold text-slate-700 min-w-[82px] border-r border-slate-200">
-                        <div class="text-xs text-slate-900">${escapeHtml(day)}</div>
+                    <th class="py-1.5 px-1 text-center font-bold text-slate-700 min-w-[82px] border-r border-slate-200">
+                        <input type="text" value="${escapeHtml(day)}"
+                               onchange="updateDayHeader(${dIdx}, this.value)"
+                               title="แก้ไขเลขวันที่ให้ตรงกับหัวตารางใน WebKa.aspx"
+                               class="w-12 text-center text-xs font-bold text-slate-900 bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-rose-500 rounded px-1">
                         <div class="text-[10px] font-normal text-slate-500">${escapeHtml(dayName)}</div>
                     </th>
                 `;
@@ -1066,8 +1058,8 @@ ${legendText}
                     <td class="p-1.5 border-r border-slate-200">
                         <input type="text" value="${escapeHtml(emp.empId)}"
                                onchange="updateEmployeeField(${empIdx}, 'empId', this.value)"
-                               placeholder="รหัส..."
-                               class="w-full px-2 py-1 text-xs font-mono border border-transparent hover:border-slate-300 focus:border-rose-500 rounded bg-transparent focus:bg-white">
+                               placeholder="รหัส 6 หลัก"
+                               class="w-full px-2 py-1 text-xs font-mono font-bold text-rose-700 border border-transparent hover:border-slate-300 focus:border-rose-500 rounded bg-transparent focus:bg-white">
                     </td>
                     <td class="p-1.5 border-r border-slate-200">
                         <input type="text" value="${escapeHtml(emp.name)}"
@@ -1134,6 +1126,11 @@ ${legendText}
             lucide.createIcons();
         }
 
+        function updateDayHeader(dayIdx, value) {
+            state.schedule.days[dayIdx] = value.trim() || `${dayIdx + 1}`;
+            renderScheduleTable();
+        }
+
         function updateEmployeeField(empIdx, field, value) {
             state.schedule.employees[empIdx][field] = value.trim();
             if (field === "dept") {
@@ -1183,8 +1180,7 @@ ${legendText}
 
         function addDayColumn() {
             const nextNum = state.schedule.days.length + 1;
-            const dayLabel = nextNum < 10 ? `0${nextNum}` : `${nextNum}`;
-            state.schedule.days.push(dayLabel);
+            state.schedule.days.push(`${nextNum}`);
             state.schedule.dayNames.push("");
             state.schedule.employees.forEach(emp => {
                 emp.shifts.push("8107");
@@ -1209,14 +1205,14 @@ ${legendText}
             const url = URL.createObjectURL(blob);
             const link = document.createElement("a");
             link.href = url;
-            link.download = `sukishi_shift_schedule_${new Date().toISOString().slice(0, 10)}.csv`;
+            link.download = `sukishi_webka_schedule_${new Date().toISOString().slice(0, 10)}.csv`;
             link.click();
             URL.revokeObjectURL(url);
             showToast("ดาวน์โหลดไฟล์ CSV เรียบร้อยแล้ว", "success");
         }
 
         // ==========================================
-        // 6. WEBTIME RptDetailKa.aspx AUTO-FILL BRIDGE
+        // 6. WEBTIME WebKa.aspx AUTO-FILL BRIDGE
         // ==========================================
         function openBridgeModal() {
             const modal = document.getElementById("bridgeModal");
@@ -1233,94 +1229,109 @@ ${legendText}
 
         function generateWebtimeScript() {
             const matchBy = document.getElementById("matchKeySelect")?.value || "empId";
-            const codeFormat = document.getElementById("codeFormatSelect")?.value || "webtimeCode";
-            const postbackMode = document.getElementById("postbackModeSelect")?.value || "safe";
+            const dayMatchMode = document.getElementById("dayMatchModeSelect")?.value || "byDateHeader";
+            const offHandling = document.getElementById("offHandlingSelect")?.value || "keepCode";
 
             const cleanPayload = {
                 targetUrl: TARGET_WEBTIME_URL,
                 period: state.schedule.period,
-                days: state.schedule.days,
+                days: state.schedule.days.map(d => String(parseInt(d, 10) || d.trim())),
                 employees: state.schedule.employees.map(e => ({
-                    empId: e.empId,
-                    name: e.name,
-                    dept: e.dept,
+                    empId: e.empId.trim(),
+                    name: e.name.trim(),
+                    dept: e.dept.trim(),
                     shifts: e.shifts.map(code => {
-                        if (codeFormat === "shortCode") {
-                            const rule = resolveShiftRule(code);
-                            return rule ? rule.shortCode : code;
-                        }
-                        return normalizeShiftCode(code);
+                        const normalized = normalizeShiftCode(code);
+                        if (offHandling === "skipOff" && normalized === "OFF") return "";
+                        return normalized;
                     })
                 }))
             };
 
             const scriptCode = `// =========================================================================
-// Sukishi Webtime Auto-Fill Helper (สำหรับหน้า RptDetailKa.aspx)
+// Sukishi Webtime Auto-Fill Helper (รองรับโครงสร้าง 2 แถว/คน ของหน้า WebKa.aspx)
 // รอบตารางกะ: ${cleanPayload.period}
-// วิธีใช้: เปิดหน้า ${TARGET_WEBTIME_URL} -> กด F12 -> แท็บ Console -> วางโค้ดนี้แล้วกด Enter
+// วิธีใช้: เปิดหน้า ${TARGET_WEBTIME_URL} -> กด F12 -> Console -> วางโค้ดนี้แล้วกด Enter
 // =========================================================================
 (function() {
     const scheduleData = ${JSON.stringify(cleanPayload, null, 2)};
     const MATCH_BY = "${matchBy}";
-    const TRIGGER_CHANGE = ${postbackMode === "triggerChange"};
+    const DAY_MATCH_MODE = "${dayMatchMode}";
 
-    console.log("🚀 เริ่มตรวจสอบและเติมข้อมูลกะงาน (" + scheduleData.employees.length + " คน) ลงในหน้า Webtime...");
+    console.log("🚀 เริ่มตรวจสอบและเติมข้อมูลลงหน้า WebKa.aspx (" + scheduleData.employees.length + " คน)...");
+
+    // 1. ตรวจจับเลขวันที่บนหัวตารางของ WebKa.aspx (เช่น 1, 2, 3, ..., 8)
+    const allTables = Array.from(document.querySelectorAll("table"));
+    let dateHeaders = [];
+    for (const tbl of allTables) {
+        const ths = Array.from(tbl.querySelectorAll("th, td"));
+        const foundNums = [];
+        ths.forEach(cell => {
+            const firstLine = (cell.innerText || "").trim().split(/\\s+/)[0];
+            if (/^([1-9]|[12][0-9]|3[01])$/.test(firstLine) && cell.querySelectorAll("input").length === 0) {
+                foundNums.push(firstLine);
+            }
+        });
+        if (foundNums.length >= 5) {
+            dateHeaders = foundNums;
+            break;
+        }
+    }
+    console.log("📅 เลขวันที่บนหัวตารางที่ตรวจพบในหน้าเว็บ:", dateHeaders.length ? dateHeaders.join(", ") : "ไม่พบ (ใช้ลำดับช่องแทน)");
+
+    // 2. ค้นหาแถวกรอกกะ (แถวบนของพนักงานแต่ละคนที่มี input type='text' เรียงตามวัน)
+    const allRows = Array.from(document.querySelectorAll("table tr"));
     let matchedRows = 0;
     let filledCells = 0;
 
-    function fillControl(el, shiftCode) {
-        if (!el || !shiftCode) return false;
-        const target = shiftCode.toUpperCase().trim();
-
-        if (el.tagName === "SELECT") {
-            const opt = Array.from(el.options).find(o =>
-                o.value.toUpperCase().trim() === target ||
-                o.text.toUpperCase().includes(target)
-            );
-            if (opt) {
-                el.value = opt.value;
-                el.style.backgroundColor = "#fef08a";
-                el.style.border = "2px solid #eab308";
-                if (TRIGGER_CHANGE) el.dispatchEvent(new Event("change", { bubbles: true }));
-                return true;
-            }
-        } else if (el.tagName === "INPUT" && (el.type === "text" || el.type === "search" || !el.type)) {
-            if (!el.readOnly && !el.disabled) {
-                el.value = target;
-                el.style.backgroundColor = "#fef08a";
-                el.style.border = "2px solid #eab308";
-                el.dispatchEvent(new Event("input", { bubbles: true }));
-                if (TRIGGER_CHANGE) el.dispatchEvent(new Event("change", { bubbles: true }));
-                return true;
-            }
-        }
-        return false;
-    }
-
-    const allRows = Array.from(document.querySelectorAll("table tr"));
-
     scheduleData.employees.forEach(emp => {
-        const keyword = (MATCH_BY === "empId" && emp.empId ? emp.empId : emp.name).trim();
+        const empId = String(emp.empId || "").trim();
+        const empName = String(emp.name || "").trim();
+        const keyword = (MATCH_BY === "empId" && empId) ? empId : (empName || empId);
         if (!keyword) return;
 
-        const targetRow = allRows.find(tr => tr.innerText && tr.innerText.includes(keyword));
+        // หา <tr> ที่มีรหัส/ชื่อพนักงาน และมีช่อง input text สำหรับกรอกรหัสกะ (ไม่ใช่ checkbox แถวล่าง)
+        const targetRow = allRows.find(tr => {
+            const text = tr.innerText || "";
+            if (!text.includes(keyword)) return false;
+            const textInputs = Array.from(tr.querySelectorAll("input[type='text'], input:not([type])"))
+                .filter(el => !el.disabled && !el.readOnly && el.type !== "hidden" && el.type !== "checkbox");
+            return textInputs.length >= 3;
+        });
+
         if (!targetRow) {
-            console.warn("⚠️ ไม่พบแถวในหน้าเว็บสำหรับ:", keyword, "(" + emp.name + ")");
+            console.warn("⚠️ ไม่พบในหน้านี้ (อาจอยู่หน้าถัดไป 2, 3...):", keyword, empName);
             return;
         }
 
         matchedRows++;
-        const controls = Array.from(targetRow.querySelectorAll("select, input[type='text'], input:not([type])"))
-            .filter(el => !el.disabled && el.type !== "hidden");
+        const rowInputs = Array.from(targetRow.querySelectorAll("input[type='text'], input:not([type])"))
+            .filter(el => !el.disabled && !el.readOnly && el.type !== "hidden" && el.type !== "checkbox" && el.offsetParent !== null);
 
-        emp.shifts.forEach((shiftCode, idx) => {
-            if (controls[idx] && fillControl(controls[idx], shiftCode)) {
+        emp.shifts.forEach((shiftCode, dayIdx) => {
+            if (!shiftCode) return;
+            const dayNum = scheduleData.days[dayIdx];
+            let targetInputIdx = dayIdx;
+
+            if (DAY_MATCH_MODE === "byDateHeader" && dateHeaders.length > 0 && dayNum) {
+                const headerPos = dateHeaders.indexOf(String(dayNum));
+                if (headerPos === -1) return; // วันที่นี้ไม่ได้แสดงในหน้าปัจจุบัน
+                targetInputIdx = headerPos;
+            }
+
+            const inputEl = rowInputs[targetInputIdx];
+            if (inputEl) {
+                inputEl.value = shiftCode;
+                inputEl.style.backgroundColor = "#fef08a";
+                inputEl.style.border = "2px solid #eab308";
+                inputEl.dispatchEvent(new Event("input", { bubbles: true }));
+                inputEl.dispatchEvent(new Event("change", { bubbles: true }));
                 filledCells++;
             }
         });
     });
 
-    alert("✅ เติมข้อมูลลงหน้า RptDetailKa.aspx เรียบร้อย!\\n• จับคู่พนักงานได้: " + matchedRows + " / " + scheduleData.employees.length + " คน\\n• เติมช่องกะสำเร็จ: " + filledCells + " ช่อง (ไฮไลต์สีเหลือง)\\n\\nกรุณาตรวจสอบความถูกต้องก่อนกดปุ่มบันทึกในระบบ");
+    alert("✅ เติมข้อมูลลงหน้า WebKa.aspx เรียบร้อย!\\n• จับคู่พนักงานในหน้านี้ได้: " + matchedRows + " / " + scheduleData.employees.length + " คน\\n• เติมช่องกะสำเร็จ: " + filledCells + " ช่อง (ไฮไลต์สีเหลือง)\\n\\n*หากมีพนักงานอยู่หน้าถัดไป (2, 3...) ให้กดเปลี่ยนหน้าแล้ววางสคริปต์เดิมซ้ำได้เลย\\n*ตรวจสอบความถูกต้องก่อนกดปุ่ม 'บันทึกกะงาน'");
 })();`;
 
             document.getElementById("generatedScriptBox").value = scriptCode;
@@ -1331,7 +1342,7 @@ ${legendText}
             box.select();
             box.setSelectionRange(0, 99999);
             navigator.clipboard.writeText(box.value).then(() => {
-                showToast("คัดลอกสคริปต์แล้ว! นำไปวางใน Console (F12) ของหน้า RptDetailKa.aspx ได้เลย", "success");
+                showToast("คัดลอกสคริปต์แล้ว! นำไปวางใน Console (F12) ของหน้า WebKa.aspx ได้เลย", "success");
             }).catch(() => {
                 document.execCommand("copy");
                 showToast("คัดลอกสคริปต์เรียบร้อยแล้ว", "success");
