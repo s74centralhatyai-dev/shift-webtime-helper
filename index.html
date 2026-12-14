@@ -1,0 +1,1630 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบสแกนตารางกะ & เตรียมข้อมูลคีย์ลง Webtime</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Sarabun & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Sarabun', 'Inter', 'sans-serif'],
+                        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+                    },
+                    colors: {
+                        brand: {
+                            50: '#fef2f2',
+                            100: '#fee2e2',
+                            200: '#fecaca',
+                            500: '#ef4444',
+                            600: '#dc2626',
+                            700: '#b91c1c',
+                            800: '#991b1b',
+                            900: '#7f1d1d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Sarabun', 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Custom scrollbar for editable matrix */
+        .matrix-scroll::-webkit-scrollbar {
+            height: 10px;
+            width: 10px;
+        }
+        .matrix-scroll::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 6px;
+        }
+        .matrix-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 6px;
+        }
+        .matrix-scroll::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        .sticky-col-1 {
+            position: sticky;
+            left: 0;
+            z-index: 20;
+        }
+        .sticky-col-2 {
+            position: sticky;
+            left: 110px;
+            z-index: 20;
+        }
+        @keyframes pulse-border {
+            0%, 100% { border-color: #ef4444; }
+            50% { border-color: #fca5a5; }
+        }
+        .cell-warning {
+            border: 2px dashed #ef4444 !important;
+            background-color: #fef2f2 !important;
+            animation: pulse-border 2s infinite;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- Top Navigation Header -->
+    <header class="bg-gradient-to-r from-brand-800 via-brand-700 to-slate-900 text-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-white/15 backdrop-blur-sm p-2.5 rounded-xl border border-white/20">
+                    <i data-lucide="calendar-check-2" class="w-6 h-6 text-amber-300"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold tracking-tight flex items-center gap-2">
+                        ระบบสแกนตารางกะ & เตรียมข้อมูลคีย์ลง Webtime
+                        <span class="text-xs font-medium bg-amber-400/20 text-amber-200 border border-amber-300/30 px-2 py-0.5 rounded-full">AI OCR Bridge</span>
+                    <p class="text-xs text-slate-200">ถ่ายรูปตารางกะ &rarr; AI แปลงรหัสย่อเป็นรหัสกะ 4 หลัก &rarr; สร้างสคริปต์ Auto-Fill ลง RptDetailKa.aspx</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <a href="https://webtime.sukishigroup.com/Webtimet/Reports/RptDetailKa.aspx" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center gap-1.5 text-xs sm:text-sm bg-white/10 hover:bg-white/20 text-white px-3.5 py-2 rounded-xl border border-white/20 transition">
+                    <i data-lucide="external-link" class="w-4 h-4"></i>
+                    <span>เปิดหน้า RptDetailKa.aspx</span>
+                </a>
+                <button onclick="openBridgeModal()"
+                        class="inline-flex items-center gap-1.5 text-xs sm:text-sm bg-amber-400 hover:bg-amber-300 text-slate-900 font-bold px-4 py-2 rounded-xl shadow-md transition">
+                    <i data-lucide="zap" class="w-4 h-4"></i>
+                    <span>ส่งข้อมูลเข้า Webtime</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+        <!-- Architecture & Security Notice Banner -->
+        <div class="bg-white border-l-4 border-brand-600 rounded-2xl shadow-sm p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div class="flex items-start gap-3.5">
+                <div class="bg-brand-50 text-brand-600 p-2.5 rounded-xl shrink-0 mt-0.5">
+                    <i data-lucide="shield-alert" class="w-5 h-5"></i>
+                </div>
+                <div class="space-y-1 text-sm">
+                    <h2 class="font-bold text-slate-900 text-base">ระบบแปลงรหัสกะย่อ (81, 82, 91, 41, 51) เข้าสู่หน้า RptDetailKa.aspx</h2>
+                    <p class="text-slate-600 leading-relaxed">
+                        หน้าเป้าหมาย: <code class="bg-slate-100 text-brand-700 px-1.5 py-0.5 rounded font-mono text-xs">webtime.sukishigroup.com/Webtimet/Reports/RptDetailKa.aspx</code> &mdash;
+                        <span class="inline-block font-semibold text-slate-800">1) อัปโหลดรูปตารางกะลายมือเขียนหรือไฟล์ตาราง</span> &rarr;
+                        <span class="inline-block font-semibold text-slate-800">2) AI แปลงรหัสย่อ 2 หลักเป็นรหัสเต็ม 4 หลัก (เช่น 81 &rarr; 8107)</span> &rarr;
+                        <span class="inline-block font-semibold text-slate-800">3) สร้างสคริปต์ Auto-Fill วางใน Console (F12) เพื่อกรอกข้อมูลทันที</span>
+                    </p>
+                </div>
+            </div>
+            <button onclick="loadDemoData(true)" class="shrink-0 inline-flex items-center gap-2 bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium px-4 py-2.5 rounded-xl shadow-sm transition">
+                <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i>
+                <span>โหลดตัวอย่างตารางกะ (Demo)</span>
+            </button>
+        </div>
+
+        <!-- STEP 1: Image Upload & Shift Code Mapping -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Left: Upload & Preview Box (7 Cols) -->
+            <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 flex flex-col justify-between space-y-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-7 h-7 rounded-lg bg-brand-600 text-white font-bold text-sm flex items-center justify-center">1</span>
+                        <h3 class="font-bold text-slate-900 text-base sm:text-lg">อัปโหลดรูปภาพตารางกะ (ลายมือเขียน / ไฟล์ปริ้นท์)</h3>
+                    </div>
+                    <div id="imageControls" class="hidden items-center gap-1.5">
+                        <button onclick="rotateImage(-90)" title="หมุนซ้าย" class="p-2 text-slate-600 hover:bg-slate-100 rounded-lg transition">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="rotateImage(90)" title="หมุนขวา" class="p-2 text-slate-600 hover:bg-slate-100 rounded-lg transition">
+                            <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="toggleZoom()" title="ซูมดูรายละเอียด" class="p-2 text-slate-600 hover:bg-slate-100 rounded-lg transition">
+                            <i data-lucide="zoom-in" class="w-4 h-4"></i>
+                        </button>
+                        <button onclick="clearImage()" title="ลบรูปภาพ" class="p-2 text-rose-600 hover:bg-rose-50 rounded-lg transition">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Dropzone / Preview Area -->
+                <div id="dropZone"
+                     ondragover="handleDragOver(event)"
+                     ondragleave="handleDragLeave(event)"
+                     ondrop="handleDrop(event)"
+                     class="relative border-2 border-dashed border-slate-300 hover:border-brand-500 bg-slate-50/70 rounded-2xl transition-all min-h-[260px] flex flex-col items-center justify-center p-6 text-center overflow-hidden">
+
+                    <!-- Empty Upload Prompt -->
+                    <div id="uploadPrompt" class="space-y-3 max-w-md">
+                        <div class="w-14 h-14 bg-brand-50 text-brand-600 rounded-2xl flex items-center justify-center mx-auto shadow-inner">
+                            <i data-lucide="camera" class="w-7 h-7"></i>
+                        </div>
+                        <div>
+                            <p class="font-semibold text-slate-800 text-base">ลากรูปตารางกะมาวางที่นี่ หรือเลือกไฟล์จากเครื่อง / ถ่ายภาพ</p>
+                            <p class="text-xs text-slate-500 mt-1">รองรับไฟล์ JPG, PNG, WebP (แนะนำให้ถ่ายให้เห็นรหัสพนักงาน ชื่อ และช่องวันที่ชัดเจน)</p>
+                        </div>
+                        <div class="pt-2 flex flex-wrap items-center justify-center gap-2.5">
+                            <label class="cursor-pointer inline-flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition">
+                                <i data-lucide="upload" class="w-4 h-4"></i>
+                                <span>เลือกรูปภาพ / ถ่ายรูป</span>
+                                <input type="file" id="fileInput" accept="image/*" class="hidden" onchange="handleFileSelect(event)">
+                            </label>
+                            <button type="button" onclick="loadDemoData()" class="inline-flex items-center gap-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-sm font-medium px-3.5 py-2.5 rounded-xl transition">
+                                <i data-lucide="file-spreadsheet" class="w-4 h-4 text-brand-600"></i>
+                                <span>ใช้ภาพตัวอย่างทดสอบ</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Image Preview Container -->
+                    <div id="previewContainer" class="hidden w-full h-full flex items-center justify-center overflow-auto max-h-[340px]">
+                        <img id="previewImage" src="" alt="ตัวอย่างตารางกะ" class="max-h-[320px] w-auto object-contain rounded-xl shadow transition-transform duration-200">
+                    </div>
+
+                    <!-- AI Scanning Overlay -->
+                    <div id="scanningOverlay" class="hidden absolute inset-0 bg-slate-900/75 backdrop-blur-sm flex flex-col items-center justify-center text-white p-6 z-30">
+                        <div class="w-12 h-12 border-4 border-amber-400 border-t-transparent rounded-full animate-spin mb-3"></div>
+                        <p class="font-bold text-base">AI กำลังอ่านตารางกะและแยกข้อมูลพนักงาน...</p>
+                        <p id="scanStatusText" class="text-xs text-slate-300 mt-1">กำลังวิเคราะห์แถว คอลัมน์วันที่ และรหัสกะ (ใช้เวลาประมาณ 3-8 วินาที)</p>
+                    </div>
+                </div>
+
+                <!-- Action Button -->
+                <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                    <div class="text-xs text-slate-500 flex items-center gap-1.5">
+                        <i data-lucide="info" class="w-4 h-4 text-slate-400"></i>
+                        <span>AI จะแปลงรหัสกะให้ตรงกับตารางรหัสกะทางด้านขวาอัตโนมัติ</span>
+                    </div>
+                    <button id="extractBtn" onclick="extractScheduleWithAI()" disabled
+                            class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-brand-600 disabled:bg-slate-300 disabled:cursor-not-allowed hover:bg-brand-700 text-white font-bold text-sm px-6 py-3 rounded-xl shadow-md transition">
+                        <i data-lucide="scan-line" class="w-4 h-4"></i>
+                        <span>ให้ AI อ่านตารางกะ (Extract Schedule)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right: Configurable Shift Legend / Mapping (5 Cols) -->
+            <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 flex flex-col justify-between space-y-4">
+                <div class="space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="sliders-horizontal" class="w-5 h-5 text-brand-600"></i>
+                            <h3 class="font-bold text-slate-900 text-base">ตั้งค่ารหัสกะ (รหัสย่อ &rarr; Webtime)</h3>
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="resetShiftLegendDefault()" title="รีเซ็ตเป็นค่าเริ่มต้น (81->8107, 82->8207...)" class="text-xs font-medium text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 px-2 py-1.5 rounded-lg transition inline-flex items-center gap-1">
+                                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> รีเซ็ต
+                            </button>
+                            <button onclick="addShiftCodeRule()" class="text-xs font-semibold text-brand-600 hover:text-brand-700 bg-brand-50 hover:bg-brand-100 px-2.5 py-1.5 rounded-lg transition inline-flex items-center gap-1">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i> เพิ่มรหัสกะ
+                            </button>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-500 leading-relaxed">
+                        จับคู่ <strong>รหัสย่อที่เขียน</strong> กับ <strong>รหัส 4 หลักใน Webtime</strong> (บันทึกอัตโนมัติในเครื่องนี้)
+                    </p>
+
+                    <!-- Column Headers for Mapping -->
+                    <div class="grid grid-cols-12 gap-1.5 px-2 text-[11px] font-bold text-slate-500">
+                        <div class="col-span-2 text-center">รหัสย่อ</div>
+                        <div class="col-span-3 text-center">Webtime</div>
+                        <div class="col-span-4">เวลาเข้า-ออก</div>
+                        <div class="col-span-2 text-center">ช่วงกะ</div>
+                        <div class="col-span-1"></div>
+                    </div>
+
+                    <!-- Shift Code List -->
+                    <div id="shiftLegendList" class="space-y-2 max-h-[250px] overflow-y-auto pr-1">
+                        <!-- Rendered dynamically via JS -->
+                    </div>
+                </div>
+
+                <div class="bg-amber-50/80 border border-amber-200/80 rounded-xl p-3 text-xs text-amber-900 flex items-start gap-2">
+                    <i data-lucide="lightbulb" class="w-4 h-4 text-amber-600 shrink-0 mt-0.5"></i>
+                    <span><strong>วิธีใช้งานเร็ว:</strong> ในตารางด้านล่าง คุณสามารถพิมพ์รหัสย่อ 2 หลัก เช่น <code class="bg-white px-1 rounded border border-amber-200 font-bold">81</code> แล้วกด <kbd class="bg-white px-1 rounded border border-amber-200">Enter</kbd> ระบบจะแปลงเป็น <code class="bg-white px-1 rounded border border-amber-200 font-bold text-brand-700">8107</code> ทันที</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- STEP 2: Summary Dashboard & Editable Shift Matrix -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 space-y-5">
+            <!-- Section Header -->
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-7 h-7 rounded-lg bg-brand-600 text-white font-bold text-sm flex items-center justify-center">2</span>
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base sm:text-lg">ตรวจสอบและแก้ไขตารางกะ (Editable Shift Matrix)</h3>
+                        <p class="text-xs text-slate-500">แสดงรหัสเต็ม Webtime (ตัวใหญ่) คู่กับรหัสย่อและเวลาทำงาน &mdash; พิมพ์รหัสย่อ 2 หลักหรือเลือกจากรายการได้ทันที</p>
+                    </div>
+                </div>
+
+                <!-- Quick Table Actions -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button onclick="addStaffRow()" class="inline-flex items-center gap-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-2 rounded-xl transition">
+                        <i data-lucide="user-plus" class="w-4 h-4 text-brand-600"></i>
+                        <span>เพิ่มพนักงาน</span>
+                    </button>
+                    <button onclick="addDateColumn()" class="inline-flex items-center gap-1.5 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-2 rounded-xl transition">
+                        <i data-lucide="calendar-plus" class="w-4 h-4 text-blue-600"></i>
+                        <span>เพิ่มวัน</span>
+                    </button>
+                    <button onclick="removeLastDateColumn()" class="inline-flex items-center gap-1.5 text-xs font-semibold bg-slate-100 hover:bg-rose-100 text-slate-700 hover:text-rose-700 px-3 py-2 rounded-xl transition">
+                        <i data-lucide="calendar-minus" class="w-4 h-4"></i>
+                        <span>ลบวันท้ายสุด</span>
+                    </button>
+                    <button onclick="validateAllCells(true)" class="inline-flex items-center gap-1.5 text-xs font-semibold bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-3 py-2 rounded-xl transition">
+                        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                        <span>ตรวจสอบความถูกต้อง</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Summary Cards -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+                <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3.5 flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-slate-200/70 text-slate-700 flex items-center justify-center shrink-0">
+                        <i data-lucide="users" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-500 font-medium">จำนวนพนักงานทั้งหมด</p>
+                        <p id="statTotalStaff" class="text-xl font-bold text-slate-900">0 คน</p>
+                    </div>
+                </div>
+
+                <div class="bg-amber-50/70 border border-amber-200/80 rounded-xl p-3.5 flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                        <i data-lucide="briefcase" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-amber-800 font-medium">กะทำงานรวม (Working)</p>
+                        <p id="statWorkingShifts" class="text-xl font-bold text-amber-900">0 กะ</p>
+                    </div>
+                </div>
+
+                <div class="bg-blue-50/70 border border-blue-200/80 rounded-xl p-3.5 flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
+                        <i data-lucide="coffee" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-blue-800 font-medium">วันหยุด / วันลา (OFF/Leave)</p>
+                        <p id="statOffLeave" class="text-xl font-bold text-blue-900">0 วัน</p>
+                    </div>
+                </div>
+
+                <div class="bg-rose-50/70 border border-rose-200/80 rounded-xl p-3.5 flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0">
+                        <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <p class="text-xs text-rose-800 font-medium">ช่องที่ต้องตรวจทาน</p>
+                        <p id="statWarnings" class="text-xl font-bold text-rose-700">0 ช่อง</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filter & Search Bar -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200/70">
+                <div class="flex flex-wrap items-center gap-2.5 flex-1">
+                    <div class="relative flex-1 min-w-[200px] max-w-xs">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="searchInput" oninput="renderMatrix()" placeholder="ค้นหารหัสพนักงาน หรือ ชื่อ..."
+                               class="w-full pl-9 pr-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                    <select id="deptFilter" onchange="renderMatrix()" class="py-2 px-3 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        <option value="ALL">ทุกแผนก (All Departments)</option>
+                        <option value="Service">Service (บริการ)</option>
+                        <option value="Sushi">Sushi (ซูชิ)</option>
+                        <option value="Hot Kitchen">Hot Kitchen (ครัวร้อน)</option>
+                        <option value="Korean">Korean (ครัวเกาหลี)</option>
+                        <option value="Bar">Bar (บาร์น้ำ)</option>
+                        <option value="Admin/Manager">Manager / Admin</option>
+                    </select>
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5 text-xs text-slate-600">
+                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span> เช้า 08:00 (81/82)</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> สาย 09-10:00 (91/41)</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-purple-500"></span> บ่าย 13:00 (51)</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-400"></span> หยุด (OFF)</span>
+                    <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> ลา (AL/SL)</span>
+                </div>
+            </div>
+
+            <!-- Interactive Spreadsheet Matrix -->
+            <div class="matrix-scroll overflow-x-auto border border-slate-200 rounded-xl">
+                <table class="w-full text-sm text-left border-collapse">
+                    <thead id="matrixHead" class="bg-slate-100 text-slate-700 font-semibold border-b border-slate-200">
+                        <!-- Dynamic Headers -->
+                    </thead>
+                    <tbody id="matrixBody" class="divide-y divide-slate-200 bg-white">
+                        <!-- Dynamic Rows -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Bottom Export & Bridge Call-To-Action Bar -->
+            <div class="bg-slate-900 text-white rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="bg-amber-400/20 text-amber-300 p-2.5 rounded-xl shrink-0">
+                        <i data-lucide="terminal" class="w-6 h-6"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-base">พร้อมส่งรหัสกะ 4 หลักลงหน้า RptDetailKa.aspx แล้วหรือยัง?</h4>
+                        <p class="text-xs text-slate-300">สร้างสคริปต์ Auto-Fill สำหรับวางในหน้า <span class="underline">webtime.sukishigroup.com/Webtimet/Reports/RptDetailKa.aspx</span></p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto justify-end">
+                    <button onclick="exportCSV()" class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 text-white text-sm font-medium px-4 py-2.5 rounded-xl border border-white/15 transition">
+                        <i data-lucide="download" class="w-4 h-4"></i>
+                        <span>ดาวน์โหลด CSV</span>
+                    </button>
+                    <button onclick="openBridgeModal()" class="inline-flex items-center gap-2 bg-amber-400 hover:bg-amber-300 text-slate-950 text-sm font-bold px-5 py-2.5 rounded-xl shadow-lg transition">
+                        <i data-lucide="wand-2" class="w-4 h-4"></i>
+                        <span>สร้างสคริปต์คีย์ลง RptDetailKa.aspx</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- STEP 3: Webtime Bridge & Auto-Fill Script Modal -->
+    <div id="bridgeModal" class="hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full overflow-hidden border border-slate-200 my-8">
+            <!-- Modal Header -->
+            <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-7 h-7 rounded-lg bg-amber-400 text-slate-950 font-bold text-sm flex items-center justify-center">3</span>
+                    <div>
+                        <h3 class="font-bold text-lg">สะพานส่งข้อมูลเข้า RptDetailKa.aspx (Auto-Fill Bridge)</h3>
+                        <p class="text-xs text-slate-300">URL เป้าหมาย: <span class="text-amber-300 font-mono">https://webtime.sukishigroup.com/Webtimet/Reports/RptDetailKa.aspx</span></p>
+                    </div>
+                </div>
+                <button onclick="closeBridgeModal()" class="text-slate-400 hover:text-white p-1.5 rounded-lg transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Tabs Navigation -->
+            <div class="flex border-b border-slate-200 bg-slate-50 px-6 pt-3 gap-2 overflow-x-auto">
+                <button onclick="switchBridgeTab('script')" id="tabBtn-script"
+                        class="bridge-tab-btn px-4 py-2.5 text-sm font-bold rounded-t-xl border-t border-x border-slate-200 bg-white text-brand-700 -mb-px flex items-center gap-2">
+                    <i data-lucide="code-2" class="w-4 h-4"></i>
+                    <span>1. Auto-Fill Script (สำหรับ RptDetailKa.aspx)</span>
+                </button>
+                <button onclick="switchBridgeTab('tsv')" id="tabBtn-tsv"
+                        class="bridge-tab-btn px-4 py-2.5 text-sm font-medium rounded-t-xl text-slate-600 hover:text-slate-900 flex items-center gap-2">
+                    <i data-lucide="clipboard-copy" class="w-4 h-4"></i>
+                    <span>2. คัดลอกวางลง Excel / ตาราง</span>
+                </button>
+                <button onclick="switchBridgeTab('export')" id="tabBtn-export"
+                        class="bridge-tab-btn px-4 py-2.5 text-sm font-medium rounded-t-xl text-slate-600 hover:text-slate-900 flex items-center gap-2">
+                    <i data-lucide="file-down" class="w-4 h-4"></i>
+                    <span>3. ดาวน์โหลดไฟล์ CSV / JSON</span>
+                </button>
+            </div>
+
+            <!-- Modal Body Content -->
+            <div class="p-6 space-y-5 max-h-[75vh] overflow-y-auto">
+
+                <!-- TAB 1: Console Auto-Fill Script -->
+                <div id="tabContent-script" class="space-y-4">
+                    <!-- Target URL Bar -->
+                    <div class="bg-brand-50 border border-brand-200 rounded-xl p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+                        <div class="flex items-center gap-2 text-brand-900">
+                            <i data-lucide="globe" class="w-4 h-4 text-brand-600 shrink-0"></i>
+                            <span>หน้าเป้าหมาย: <strong class="font-mono">https://webtime.sukishigroup.com/Webtimet/Reports/RptDetailKa.aspx</strong></span>
+                        </div>
+                        <a href="https://webtime.sukishigroup.com/Webtimet/Reports/RptDetailKa.aspx" target="_blank" rel="noopener noreferrer"
+                           class="inline-flex items-center gap-1 bg-brand-600 hover:bg-brand-700 text-white font-semibold px-3 py-1.5 rounded-lg transition">
+                            <span>เปิดหน้า RptDetailKa.aspx</span>
+                            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                        </a>
+                    </div>
+
+                    <!-- 3-Step Visual Guide -->
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+                            <span class="text-xs font-bold text-brand-600 uppercase">ขั้นตอนที่ 1</span>
+                            <p class="text-sm font-semibold text-slate-900 mt-0.5">ล็อกอินและเปิด RptDetailKa.aspx</p>
+                            <p class="text-xs text-slate-600 mt-1">เข้าหน้า <strong>รายละเอียดกะงาน (RptDetailKa.aspx)</strong> เลือกงวดวันที่/สาขาให้ตารางพนักงานแสดงบนหน้าจอ</p>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+                            <span class="text-xs font-bold text-brand-600 uppercase">ขั้นตอนที่ 2</span>
+                            <p class="text-sm font-semibold text-slate-900 mt-0.5">กด F12 เปิดหน้าต่าง Console</p>
+                            <p class="text-xs text-slate-600 mt-1">ใน Chrome / Edge กด <kbd class="bg-white border px-1.5 py-0.5 rounded text-xs font-mono">F12</kbd> เลือกแท็บ <strong>Console</strong> (หากขึ้นเตือนเรื่องวางโค้ด ให้พิมพ์ <code class="text-brand-700 font-bold">allow pasting</code> แล้วกด Enter)</p>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+                            <span class="text-xs font-bold text-brand-600 uppercase">ขั้นตอนที่ 3</span>
+                            <p class="text-sm font-semibold text-slate-900 mt-0.5">วางสคริปต์แล้วกด Enter</p>
+                            <p class="text-xs text-slate-600 mt-1">ระบบจะเติมรหัสกะ 4 หลัก (<code class="font-mono">8107, 8207, 8109...</code>) ลงในช่องของพนักงานแต่ละคนให้อัตโนมัติ</p>
+                        </div>
+                    </div>
+
+                    <!-- ASP.NET WebForms / Selector Settings -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                                <i data-lucide="settings-2" class="w-4 h-4 text-brand-600"></i>
+                                ตั้งค่าโหมดการกรอกข้อมูลสำหรับหน้า ASP.NET (RptDetailKa.aspx)
+                            </span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">โหมดการเติมค่า (Fill Mode)</label>
+                                <select id="fillMode" onchange="generateAutoFillScript()"
+                                        class="w-full text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 font-medium">
+                                    <option value="smart">อัจฉริยะ (รองรับทั้ง Select Dropdown และ Input)</option>
+                                    <option value="selectOnly">เฉพาะ Select Dropdown (&lt;select&gt;)</option>
+                                    <option value="inputOnly">เฉพาะช่องพิมพ์ข้อความ (&lt;input type="text"&gt;)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">รูปแบบการจับคู่พนักงาน</label>
+                                <select id="matchMode" onchange="generateAutoFillScript()"
+                                        class="w-full text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5">
+                                    <option value="empId">จับคู่ด้วยรหัสพนักงาน (แม่นยำที่สุด)</option>
+                                    <option value="empName">จับคู่ด้วยชื่อพนักงาน</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-600 mb-1">การกระตุ้น Event หน้า ASP.NET</label>
+                                <select id="postbackMode" onchange="generateAutoFillScript()"
+                                        class="w-full text-xs bg-white border border-slate-300 rounded-lg px-2.5 py-1.5">
+                                    <option value="safeChange">ยิง change/input โดยไม่รีโหลดหน้า (แนะนำ)</option>
+                                    <option value="valueOnly">เปลี่ยนเฉพาะค่า .value (ป้องกัน PostBack ค้าง)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <details class="pt-1">
+                            <summary class="text-[11px] font-semibold text-slate-500 cursor-pointer hover:text-slate-800">ปรับแต่ง CSS Selector ขั้นสูง (กรณีหน้าเว็บมีตารางซ้อนกัน)</summary>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2 pt-2 border-t border-slate-200">
+                                <div>
+                                    <label class="block text-[11px] text-slate-600 mb-1">Selector แถวพนักงาน (Row)</label>
+                                    <input type="text" id="selRow" value="table tr" oninput="generateAutoFillScript()"
+                                           class="w-full text-xs font-mono bg-white border border-slate-300 rounded-lg px-2.5 py-1.5">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] text-slate-600 mb-1">Selector ช่องกรอกกะในแต่ละแถว</label>
+                                    <input type="text" id="selInput" value="select:not([disabled]), input[type='text']:not([readonly]):not([disabled])" oninput="generateAutoFillScript()"
+                                           class="w-full text-xs font-mono bg-white border border-slate-300 rounded-lg px-2.5 py-1.5">
+                                </div>
+                            </div>
+                        </details>
+                    </div>
+
+                    <!-- Generated JS Code Box -->
+                    <div class="space-y-2">
+                        <div class="flex items-center justify-between">
+                            <label class="text-xs font-bold text-slate-700">โค้ด JavaScript Auto-Fill (พร้อมรหัสกะ 4 หลักสำหรับ RptDetailKa.aspx):</label>
+                            <button onclick="copyScriptToClipboard()" class="inline-flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg shadow-sm transition">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                <span>คัดลอกสคริปต์ 1 คลิก</span>
+                            </button>
+                        </div>
+                        <textarea id="generatedScriptArea" readonly rows="10"
+                                  class="w-full font-mono text-xs bg-slate-900 text-emerald-300 p-4 rounded-xl border border-slate-700 focus:outline-none"></textarea>
+                    </div>
+                </div>
+
+                <!-- TAB 2: Tab-Separated Copy -->
+                <div id="tabContent-tsv" class="hidden space-y-4">
+                    <p class="text-sm text-slate-600">คัดลอกข้อมูลรูปแบบตาราง (Tab-Separated Values) เพื่อนำไปวาง (Ctrl+V) ลงในโปรแกรม Excel, Google Sheets หรือระบบตารางอื่นๆ ได้ทันที</p>
+                    <div class="flex justify-end">
+                        <button onclick="copyTSVToClipboard()" class="inline-flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold px-4 py-2 rounded-xl shadow-sm transition">
+                            <i data-lucide="clipboard-check" class="w-4 h-4"></i>
+                            <span>คัดลอกข้อมูลตารางทั้งหมด</span>
+                        </button>
+                    </div>
+                    <textarea id="generatedTsvArea" readonly rows="10"
+                              class="w-full font-mono text-xs bg-slate-50 text-slate-800 p-4 rounded-xl border border-slate-300 focus:outline-none"></textarea>
+                </div>
+
+                <!-- TAB 3: File Exports -->
+                <div id="tabContent-export" class="hidden space-y-4">
+                    <p class="text-sm text-slate-600">ดาวน์โหลดไฟล์ข้อมูลตารางกะที่ตรวจสอบเรียบร้อยแล้วเก็บไว้เป็นหลักฐาน หรือใช้นำเข้าสู่ระบบอื่น</p>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="border border-slate-200 rounded-2xl p-5 flex flex-col justify-between space-y-4 bg-slate-50/50">
+                            <div class="space-y-1.5">
+                                <div class="w-10 h-10 bg-emerald-100 text-emerald-700 rounded-xl flex items-center justify-center">
+                                    <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+                                </div>
+                                <h4 class="font-bold text-slate-900">ไฟล์ Excel CSV (UTF-8 with BOM)</h4>
+                                <p class="text-xs text-slate-500">เปิดใน Microsoft Excel ภาษาไทยได้ทันทีโดยสระไม่เพี้ยน พร้อมตารางสรุปครบทุกวัน</p>
+                            </div>
+                            <button onclick="exportCSV()" class="w-full inline-flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm py-2.5 px-4 rounded-xl transition">
+                                <i data-lucide="download" class="w-4 h-4"></i>
+                                <span>ดาวน์โหลดไฟล์ .CSV</span>
+                            </button>
+                        </div>
+
+                        <div class="border border-slate-200 rounded-2xl p-5 flex flex-col justify-between space-y-4 bg-slate-50/50">
+                            <div class="space-y-1.5">
+                                <div class="w-10 h-10 bg-blue-100 text-blue-700 rounded-xl flex items-center justify-center">
+                                    <i data-lucide="file-json" class="w-5 h-5"></i>
+                                </div>
+                                <h4 class="font-bold text-slate-900">ไฟล์ข้อมูลโครงสร้าง JSON</h4>
+                                <p class="text-xs text-slate-500">เหมาะสำหรับสำรองข้อมูล หรือส่งต่อให้ฝ่าย IT / ระบบอัตโนมัติอื่นๆ นำไปใช้งานต่อ</p>
+                            </div>
+                            <button onclick="exportJSON()" class="w-full inline-flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm py-2.5 px-4 rounded-xl transition">
+                                <i data-lucide="download" class="w-4 h-4"></i>
+                                <span>ดาวน์โหลดไฟล์ .JSON</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Application Logic -->
+    <script>
+        // ==========================================
+        // 1. STATE MANAGEMENT & CONFIGURATION
+        // ==========================================
+        const apiKey = ""; // Runtime API Key injected automatically by environment
+        const GEMINI_MODEL = "gemini-2.5-flash";
+        const STORAGE_KEY_LEGEND = "sukishi_webtime_shift_legend_v2";
+        const TARGET_WEBTIME_URL = "https://webtime.sukishigroup.com/Webtimet/Reports/RptDetailKa.aspx";
+
+        // Default Shift Legend Rules (2-digit Short Code -> 4-digit Webtime Code)
+        const DEFAULT_SHIFT_LEGEND = [
+            { shortCode: "81", webtimeCode: "8107", timeRange: "08:00-17:00", label: "เข้างาน 08:00 เลิก 17:00", category: "morning", aliases: ["81", "8107"] },
+            { shortCode: "82", webtimeCode: "8207", timeRange: "08:00-18:00", label: "เข้างาน 08:00 เลิก 18:00", category: "morning", aliases: ["82", "8207"] },
+            { shortCode: "91", webtimeCode: "8109", timeRange: "09:00-18:00", label: "เข้างาน 09:00 เลิก 18:00", category: "mid", aliases: ["91", "8109"] },
+            { shortCode: "41", webtimeCode: "8110", timeRange: "10:00-19:00", label: "เข้างาน 10:00 เลิก 19:00", category: "mid", aliases: ["41", "8110"] },
+            { shortCode: "51", webtimeCode: "8113", timeRange: "13:00-22:00", label: "เข้างาน 13:00 เลิก 22:00", category: "afternoon", aliases: ["51", "8113"] },
+            { shortCode: "OFF", webtimeCode: "OFF", timeRange: "วันหยุด", label: "วันหยุดประจำสัปดาห์ (X / หยุด)", category: "off", aliases: ["OFF", "X", "หยุด"] },
+            { shortCode: "AL", webtimeCode: "AL", timeRange: "ลาพักร้อน", label: "ลาพักร้อน (Annual Leave)", category: "leave", aliases: ["AL", "พักร้อน"] },
+            { shortCode: "SL", webtimeCode: "SL", timeRange: "ลาป่วย", label: "ลาป่วย (Sick Leave)", category: "leave", aliases: ["SL", "ป่วย"] }
+        ];
+
+        let shiftLegend = loadShiftLegendFromStorage();
+
+        // Schedule Data State
+        // Each shift cell stores: { shortCode: "81", webtimeCode: "8107", confidence: "high" | "low" }
+        let scheduleDates = ["จ. 15", "อ. 16", "พ. 17", "พฤ. 18", "ศ. 19", "ส. 20", "อา. 21"];
+        let scheduleRows = [];
+
+        // Image Upload State
+        let uploadedImageBase64 = null;
+        let uploadedImageMimeType = "image/jpeg";
+        let imageRotation = 0;
+        let imageZoomed = false;
+
+        function loadShiftLegendFromStorage() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY_LEGEND);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+                }
+            } catch (e) {
+                console.warn("Could not read shift legend from localStorage", e);
+            }
+            return JSON.parse(JSON.stringify(DEFAULT_SHIFT_LEGEND));
+        }
+
+        function saveShiftLegendToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY_LEGEND, JSON.stringify(shiftLegend));
+            } catch (e) {
+                console.warn("Could not save shift legend to localStorage", e);
+            }
+        }
+
+        // Resolve any input (shortCode like "81", alias like "X", or full webtimeCode like "8107") into a standard rule
+        function resolveShiftRule(rawInput) {
+            const clean = String(rawInput ?? "").trim().toUpperCase();
+            if (!clean || clean === "?") return null;
+
+            // 1. Exact match on shortCode
+            let found = shiftLegend.find(s => s.shortCode.toUpperCase() === clean);
+            if (found) return found;
+
+            // 2. Exact match on webtimeCode
+            found = shiftLegend.find(s => s.webtimeCode.toUpperCase() === clean);
+            if (found) return found;
+
+            // 3. Match in aliases
+            found = shiftLegend.find(s => Array.isArray(s.aliases) && s.aliases.some(a => a.toUpperCase() === clean));
+            if (found) return found;
+
+            return null;
+        }
+
+        function normalizeShiftCell(rawInput, confidence = "high") {
+            if (rawInput && typeof rawInput === "object") {
+                const rule = resolveShiftRule(rawInput.shortCode || rawInput.webtimeCode);
+                if (rule) {
+                    return {
+                        shortCode: rule.shortCode,
+                        webtimeCode: rule.webtimeCode,
+                        confidence: rawInput.confidence || confidence
+                    };
+                }
+                const fallbackVal = String(rawInput.webtimeCode || rawInput.shortCode || "?").trim().toUpperCase() || "?";
+                return {
+                    shortCode: fallbackVal,
+                    webtimeCode: fallbackVal,
+                    confidence: fallbackVal === "?" ? "low" : (rawInput.confidence || confidence)
+                };
+            }
+
+            const rule = resolveShiftRule(rawInput);
+            if (rule) {
+                return {
+                    shortCode: rule.shortCode,
+                    webtimeCode: rule.webtimeCode,
+                    confidence
+                };
+            }
+            const clean = String(rawInput ?? "?").trim().toUpperCase() || "?";
+            return {
+                shortCode: clean,
+                webtimeCode: clean,
+                confidence: clean === "?" ? "low" : confidence
+            };
+        }
+
+        // ==========================================
+        // 2. INITIALIZATION
+        // ==========================================
+        window.addEventListener("DOMContentLoaded", () => {
+            lucide.createIcons();
+            renderShiftLegend();
+            loadDemoData(false); // Pre-populate clean demo table with 81, 82, 91, 41, 51
+        });
+
+        // ==========================================
+        // 4. SHIFT LEGEND MANAGEMENT (WITH LOCALSTORAGE)
+        // ==========================================
+        function renderShiftLegend() {
+            const list = document.getElementById("shiftLegendList");
+            list.innerHTML = shiftLegend.map((item, idx) => `
+                <div class="grid grid-cols-12 gap-1.5 items-center bg-slate-50 border border-slate-200 rounded-xl p-1.5 text-xs">
+                    <input type="text" value="${escapeHtml(item.shortCode)}"
+                           onchange="updateShiftLegend(${idx}, 'shortCode', this.value.toUpperCase())"
+                           placeholder="81"
+                           title="รหัสย่อที่เขียนในตาราง"
+                           class="col-span-2 font-bold text-center uppercase bg-white border border-slate-300 rounded-lg py-1 px-1 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    <input type="text" value="${escapeHtml(item.webtimeCode)}"
+                           onchange="updateShiftLegend(${idx}, 'webtimeCode', this.value.toUpperCase())"
+                           placeholder="8107"
+                           title="รหัสกะ 4 หลักในระบบ Webtime"
+                           class="col-span-3 font-mono font-bold text-center text-brand-700 uppercase bg-white border border-brand-200 rounded-lg py-1 px-1 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    <input type="text" value="${escapeHtml(item.timeRange)}"
+                           onchange="updateShiftLegend(${idx}, 'timeRange', this.value)"
+                           placeholder="08:00-17:00"
+                           title="เวลาเข้า-ออกงาน"
+                           class="col-span-4 bg-white border border-slate-300 rounded-lg py-1 px-1.5 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    <select onchange="updateShiftLegend(${idx}, 'category', this.value)"
+                            class="col-span-2 bg-white border border-slate-300 rounded-lg py-1 px-1 text-[11px]">
+                        <option value="morning" ${item.category === 'morning' ? 'selected' : ''}>เช้า</option>
+                        <option value="mid" ${item.category === 'mid' ? 'selected' : ''}>สาย</option>
+                        <option value="afternoon" ${item.category === 'afternoon' ? 'selected' : ''}>บ่าย</option>
+                        <option value="off" ${item.category === 'off' ? 'selected' : ''}>หยุด</option>
+                        <option value="leave" ${item.category === 'leave' ? 'selected' : ''}>ลา</option>
+                    </select>
+                    <button onclick="removeShiftCodeRule(${idx})" title="ลบรหัสนี้" class="col-span-1 flex justify-center text-slate-400 hover:text-rose-600 p-1">
+                        <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+            `).join("");
+            lucide.createIcons({ root: list });
+        }
+
+        function updateShiftLegend(index, field, value) {
+            const trimmed = value.trim();
+            shiftLegend[index][field] = trimmed;
+            if (field === 'timeRange') {
+                shiftLegend[index].label = `เข้า-ออก ${trimmed}`;
+            }
+            saveShiftLegendToStorage();
+
+            // Re-sync existing cells in scheduleRows that match this rule's shortCode
+            const updatedRule = shiftLegend[index];
+            scheduleRows.forEach(row => {
+                row.shifts = row.shifts.map(cell => {
+                    if (cell.shortCode.toUpperCase() === updatedRule.shortCode.toUpperCase()) {
+                        return {
+                            ...cell,
+                            shortCode: updatedRule.shortCode,
+                            webtimeCode: updatedRule.webtimeCode
+                        };
+                    }
+                    return cell;
+                });
+            });
+
+            renderMatrix();
+            showToast("อัปเดตและบันทึกรหัสกะลงเครื่องเรียบร้อย", "info");
+        }
+
+        function addShiftCodeRule() {
+            shiftLegend.push({
+                shortCode: "61",
+                webtimeCode: "8114",
+                timeRange: "14:00-23:00",
+                label: "เข้างาน 14:00 เลิก 23:00",
+                category: "afternoon",
+                aliases: ["61", "8114"]
+            });
+            saveShiftLegendToStorage();
+            renderShiftLegend();
+            renderMatrix();
+            showToast("เพิ่มรหัสกะใหม่และบันทึกแล้ว", "success");
+        }
+
+        function removeShiftCodeRule(index) {
+            if (shiftLegend.length <= 2) {
+                showToast("ควรมีรหัสกะอย่างน้อย 2 รายการ", "warning");
+                return;
+            }
+            shiftLegend.splice(index, 1);
+            saveShiftLegendToStorage();
+            renderShiftLegend();
+            renderMatrix();
+        }
+
+        function resetShiftLegendDefault() {
+            shiftLegend = JSON.parse(JSON.stringify(DEFAULT_SHIFT_LEGEND));
+            saveShiftLegendToStorage();
+            renderShiftLegend();
+            renderMatrix();
+            showToast("รีเซ็ตรหัสกะเป็นค่าเริ่มต้น (81->8107, 82->8207, 91->8109, 41->8110, 51->8113) แล้ว", "info");
+        }
+
+        // ==========================================
+        // 5. IMAGE UPLOAD, PREVIEW & CONTROLS
+        // ==========================================
+        function handleDragOver(event) {
+            event.preventDefault();
+            document.getElementById("dropZone").classList.add("border-brand-500", "bg-brand-50/40");
+        }
+
+        function handleDragLeave(event) {
+            event.preventDefault();
+            document.getElementById("dropZone").classList.remove("border-brand-500", "bg-brand-50/40");
+        }
+
+        function handleDrop(event) {
+            event.preventDefault();
+            document.getElementById("dropZone").classList.remove("border-brand-500", "bg-brand-50/40");
+            const file = event.dataTransfer?.files?.[0];
+            if (file) processImageFile(file);
+        }
+
+        function handleFileSelect(event) {
+            const file = event.target?.files?.[0];
+            if (file) processImageFile(file);
+        }
+
+        function processImageFile(file) {
+            if (!file.type.startsWith("image/")) {
+                showToast("กรุณาเลือกไฟล์รูปภาพเท่านั้น (JPG, PNG, WebP)", "warning");
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const dataUrl = e.target.result;
+                uploadedImageBase64 = dataUrl.split(",")[1];
+                uploadedImageMimeType = file.type || "image/jpeg";
+                imageRotation = 0;
+                imageZoomed = false;
+
+                const img = document.getElementById("previewImage");
+                img.src = dataUrl;
+                img.style.transform = "rotate(0deg) scale(1)";
+
+                document.getElementById("uploadPrompt").classList.add("hidden");
+                document.getElementById("previewContainer").classList.remove("hidden");
+                document.getElementById("imageControls").classList.remove("hidden");
+                document.getElementById("imageControls").classList.add("flex");
+                document.getElementById("extractBtn").disabled = false;
+
+                showToast("อัปโหลดรูปตารางกะแล้ว กดปุ่ม 'ให้ AI อ่านตารางกะ' เพื่อแปลงข้อมูล", "success");
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function rotateImage(deg) {
+            imageRotation = (imageRotation + deg) % 360;
+            updateImageTransform();
+        }
+
+        function toggleZoom() {
+            imageZoomed = !imageZoomed;
+            updateImageTransform();
+        }
+
+        function updateImageTransform() {
+            const img = document.getElementById("previewImage");
+            if (!img) return;
+            const scale = imageZoomed ? 1.65 : 1;
+            img.style.transform = `rotate(${imageRotation}deg) scale(${scale})`;
+        }
+
+        function clearImage() {
+            uploadedImageBase64 = null;
+            imageRotation = 0;
+            imageZoomed = false;
+            document.getElementById("fileInput").value = "";
+            document.getElementById("previewImage").src = "";
+            document.getElementById("previewContainer").classList.add("hidden");
+            document.getElementById("imageControls").classList.add("hidden");
+            document.getElementById("imageControls").classList.remove("flex");
+            document.getElementById("uploadPrompt").classList.remove("hidden");
+            document.getElementById("extractBtn").disabled = true;
+            showToast("ลบรูปภาพเรียบร้อยแล้ว", "info");
+        }
+
+        // Demo Schedule Generator (Draws a realistic schedule preview canvas with 81, 82, 91, 41, 51, X)
+        function loadDemoData(notify = true) {
+            scheduleDates = ["จ. 15", "อ. 16", "พ. 17", "พฤ. 18", "ศ. 19", "ส. 20", "อา. 21"];
+            const rawDemoRows = [
+                { empId: "6401025", empName: "สมชาย ใจดี", dept: "Service", rawShifts: ["81", "81", "OFF", "41", "41", "82", "82"] },
+                { empId: "6401088", empName: "กัญญารัตน์ รักงาน", dept: "Service", rawShifts: ["91", "91", "81", "OFF", "81", "51", "51"] },
+                { empId: "6502114", empName: "ธนากร เชฟซูชิ", dept: "Sushi", rawShifts: ["81", "OFF", "81", "82", "41", "41", "81"] },
+                { empId: "6503049", empName: "ปิยะพร ครัวร้อน", dept: "Hot Kitchen", rawShifts: ["41", "81", "51", "51", "OFF", "82", "41"] },
+                { empId: "6601192", empName: "ณัฐวุฒิ บาร์น้ำ", dept: "Bar", rawShifts: ["OFF", "91", "51", "51", "AL", "81", "41"] },
+                { empId: "6604011", empName: "ศิริพร เกาหลี", dept: "Korean", rawShifts: ["81", "41", "81", "OFF", "91", "?", "51"] }
+            ];
+
+            scheduleRows = rawDemoRows.map(r => ({
+                empId: r.empId,
+                empName: r.empName,
+                dept: r.dept,
+                shifts: r.rawShifts.map(code => normalizeShiftCell(code, code === "?" ? "low" : "high"))
+            }));
+
+            // Generate a visual demo schedule image on an offscreen canvas showing handwritten-style 2-digit codes
+            const canvas = document.createElement("canvas");
+            canvas.width = 760;
+            canvas.height = 310;
+            const ctx = canvas.getContext("2d");
+
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Header bar
+            ctx.fillStyle = "#991b1b";
+            ctx.fillRect(0, 0, canvas.width, 44);
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 15px sans-serif";
+            ctx.fillText("ตารางกะพนักงานประจำสัปดาห์ (รหัสย่อ: 81=8107, 82=8207, 91=8109, 41=8110, 51=8113)", 18, 28);
+
+            // Grid headers
+            const cols = ["รหัส", "ชื่อพนักงาน", "แผนก", ...scheduleDates];
+            const colWidths = [80, 150, 95, 62, 62, 62, 62, 62, 62, 62];
+            let startY = 55;
+
+            ctx.fillStyle = "#f1f5f9";
+            ctx.fillRect(10, startY, 740, 30);
+            ctx.fillStyle = "#1e293b";
+            ctx.font = "bold 12px sans-serif";
+
+            let curX = 15;
+            cols.forEach((c, i) => {
+                ctx.fillText(c, curX, startY + 20);
+                curX += colWidths[i];
+            });
+
+            // Grid rows (draw the 2-digit short codes on the image)
+            ctx.font = "bold 13px sans-serif";
+            rawDemoRows.forEach((row, rIdx) => {
+                const y = startY + 30 + rIdx * 34;
+                ctx.strokeStyle = "#e2e8f0";
+                ctx.strokeRect(10, y, 740, 34);
+
+                let x = 15;
+                const vals = [row.empId, row.empName, row.dept, ...row.rawShifts];
+                vals.forEach((v, cIdx) => {
+                    ctx.font = cIdx >= 3 ? "bold 13px monospace" : "12px sans-serif";
+                    ctx.fillStyle = v === "?" ? "#dc2626" : (v === "OFF" ? "#64748b" : "#0f172a");
+                    ctx.fillText(v, x, y + 21);
+                    x += colWidths[cIdx];
+                });
+            });
+
+            const demoDataUrl = canvas.toDataURL("image/png");
+            uploadedImageBase64 = demoDataUrl.split(",")[1];
+            uploadedImageMimeType = "image/png";
+
+            document.getElementById("previewImage").src = demoDataUrl;
+            document.getElementById("uploadPrompt").classList.add("hidden");
+            document.getElementById("previewContainer").classList.remove("hidden");
+            document.getElementById("imageControls").classList.remove("hidden");
+            document.getElementById("imageControls").classList.add("flex");
+            document.getElementById("extractBtn").disabled = false;
+
+            renderMatrix();
+            if (notify) {
+                showToast("โหลดตารางกะตัวอย่าง (รหัส 81, 82, 91, 41, 51) เรียบร้อยแล้ว", "info");
+            }
+        }
+
+        // ==========================================
+        // 6. GEMINI VISION AI EXTRACTION (2-DIGIT SHORT CODE -> 4-DIGIT WEBTIME)
+        // ==========================================
+        async function fetchWithBackoff(url, options, maxRetries = 4) {
+            let delay = 1000;
+            for (let attempt = 0; attempt < maxRetries; attempt++) {
+                const response = await fetch(url, options);
+                if (response.ok) return response;
+                if (response.status === 429 || response.status >= 500) {
+                    await new Promise(res => setTimeout(res, delay));
+                    delay *= 2;
+                    continue;
+                }
+                const errText = await response.text();
+                throw new Error(`API Error (${response.status}): ${errText}`);
+            }
+            throw new Error("ระบบ AI มีผู้ใช้งานหนาแน่น กรุณาลองใหม่อีกครั้ง");
+        }
+
+        async function extractScheduleWithAI() {
+            if (!uploadedImageBase64) {
+                showToast("กรุณาอัปโหลดรูปตารางกะก่อนเริ่มสแกน", "warning");
+                return;
+            }
+
+            const overlay = document.getElementById("scanningOverlay");
+            const extractBtn = document.getElementById("extractBtn");
+            overlay.classList.remove("hidden");
+            extractBtn.disabled = true;
+
+            const legendMappingText = shiftLegend
+                .map(s => `- รหัสย่อ "${s.shortCode}" (หรือรหัสเต็ม "${s.webtimeCode}") => webtimeCode: "${s.webtimeCode}" (${s.timeRange} - ${s.label})`)
+                .join("\n");
+
+            const promptText = `คุณคือผู้เชี่ยวชาญด้านการอ่านตารางกะพนักงานร้านอาหาร Sukishi (Shift Schedule OCR) เพื่อนำเข้าสู่ระบบ Webtime (RptDetailKa.aspx)
+ในตารางกะที่หัวหน้างานเขียนหรือพิมพ์ มักใช้ "รหัสย่อตัวเลข 2 หลัก" (เช่น 81, 82, 91, 41, 51) หรือตัวอักษรย่อ (เช่น X, OFF, AL, SL)
+
+กรุณาอ่านข้อมูลจากรูปภาพตารางกะนี้ และจับคู่รหัสย่อให้เป็นรหัสกะ 4 หลักของระบบ Webtime ตามตารางด้านล่างนี้:
+${legendMappingText}
+
+คำแนะนำสำคัญ:
+1. ดึงรายการหัวคอลัมน์วันที่ทั้งหมด (dates) ตามลำดับจากซ้ายไปขวา
+2. สำหรับพนักงานแต่ละคน ดึงรหัสพนักงาน (empId - หากไม่มีในภาพให้ใส่ ""), ชื่อ-นามสกุล (empName), และแผนก (dept เช่น Service, Sushi, Hot Kitchen, Korean, Bar, Admin/Manager)
+3. ในแต่ละช่องวันของพนักงาน (shifts) ให้ส่งกลับมาเป็นออบเจกต์ที่มี:
+   - shortCode: รหัสย่อที่อ่านได้จากภาพ (เช่น "81", "82", "91", "41", "51", "OFF")
+   - webtimeCode: รหัสเต็ม 4 หลักสำหรับระบบ Webtime ที่จับคู่ได้ (เช่น "8107", "8207", "8109", "8110", "8113", "OFF")
+   - confidence: "high" หากตัวเลขอ่านได้ชัดเจน, หรือ "low" หากลายมือคลุมเครือ/อ่านไม่ออก
+4. ต้องมีจำนวนช่องใน shifts ของพนักงานแต่ละคนเท่ากับจำนวน dates เป๊ะๆ หากช่องไหนอ่านไม่ออกให้ใส่ shortCode: "?", webtimeCode: "?", confidence: "low"`;
+
+            const payload = {
+                contents: [
+                    {
+                        role: "user",
+                        parts: [
+                            { text: promptText },
+                            {
+                                inlineData: {
+                                    mimeType: uploadedImageMimeType,
+                                    data: uploadedImageBase64
+                                }
+                            }
+                        ]
+                    }
+                ],
+                generationConfig: {
+                    responseMimeType: "application/json",
+                    responseSchema: {
+                        type: "OBJECT",
+                        properties: {
+                            dates: {
+                                type: "ARRAY",
+                                items: { type: "STRING" },
+                                description: "รายชื่อคอลัมน์วันที่ตามลำดับจากซ้ายไปขวา"
+                            },
+                            employees: {
+                                type: "ARRAY",
+                                items: {
+                                    type: "OBJECT",
+                                    properties: {
+                                        empId: { type: "STRING" },
+                                        empName: { type: "STRING" },
+                                        dept: { type: "STRING" },
+                                        shifts: {
+                                            type: "ARRAY",
+                                            items: {
+                                                type: "OBJECT",
+                                                properties: {
+                                                    shortCode: { type: "STRING" },
+                                                    webtimeCode: { type: "STRING" },
+                                                    confidence: { type: "STRING" }
+                                                },
+                                                required: ["shortCode", "webtimeCode", "confidence"]
+                                            }
+                                        }
+                                    },
+                                    required: ["empId", "empName", "dept", "shifts"]
+                                }
+                            }
+                        },
+                        required: ["dates", "employees"]
+                    }
+                }
+            };
+
+            try {
+                const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
+                const response = await fetchWithBackoff(url, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+                const rawJsonText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+
+                if (!rawJsonText) {
+                    throw new Error("ไม่ได้รับข้อมูลตารางจาก AI กรุณาลองใช้รูปที่คมชัดขึ้น");
+                }
+
+                const parsed = JSON.parse(rawJsonText);
+                if (!parsed.dates || !parsed.employees || parsed.employees.length === 0) {
+                    throw new Error("AI ไม่พบข้อมูลตารางพนักงานในรูปภาพนี้");
+                }
+
+                scheduleDates = parsed.dates;
+                scheduleRows = parsed.employees.map(emp => {
+                    const normalizedShifts = scheduleDates.map((_, idx) => {
+                        const rawItem = emp.shifts ? emp.shifts[idx] : null;
+                        if (!rawItem) return normalizeShiftCell("?", "low");
+                        const conf = (rawItem.confidence || "").toLowerCase() === "low" ? "low" : "high";
+                        return normalizeShiftCell(rawItem, conf);
+                    });
+                    return {
+                        empId: emp.empId || "",
+                        empName: emp.empName || "ไม่ระบุชื่อ",
+                        dept: emp.dept || "Service",
+                        shifts: normalizedShifts
+                    };
+                });
+
+                renderMatrix();
+                showToast(`AI อ่านตารางกะสำเร็จ! แปลงรหัสกะให้พนักงาน ${scheduleRows.length} คนเรียบร้อย`, "success");
+            } catch (error) {
+                console.error(error);
+                showToast(`เกิดข้อผิดพลาดในการอ่านภาพ: ${error.message}`, "error");
+            } finally {
+                overlay.classList.add("hidden");
+                extractBtn.disabled = false;
+            }
+        }
+
+        // ==========================================
+        // 7. INTERACTIVE EDITABLE SHIFT MATRIX (DUAL-CODE & QUICK INPUT)
+        // ==========================================
+        function getShiftBadgeStyle(cell) {
+            const webCode = (cell?.webtimeCode || "").trim().toUpperCase();
+            const shortCode = (cell?.shortCode || "").trim().toUpperCase();
+            const found = resolveShiftRule(webCode) || resolveShiftRule(shortCode);
+
+            if (!found || webCode === "?" || webCode === "" || cell?.confidence === "low") {
+                return {
+                    classes: "cell-warning text-rose-700",
+                    subText: "ตรวจสอบรหัส",
+                    isWarning: true
+                };
+            }
+
+            const subText = found.shortCode !== found.webtimeCode
+                ? `${found.shortCode} • ${found.timeRange}`
+                : found.timeRange;
+
+            switch (found.category) {
+                case "morning":
+                    return { classes: "bg-sky-50 text-sky-950 border-sky-300", subText, isWarning: false };
+                case "mid":
+                    return { classes: "bg-amber-50 text-amber-950 border-amber-300", subText, isWarning: false };
+                case "afternoon":
+                    return { classes: "bg-purple-50 text-purple-950 border-purple-300", subText, isWarning: false };
+                case "off":
+                    return { classes: "bg-slate-100 text-slate-700 border-slate-300", subText, isWarning: false };
+                case "leave":
+                    return { classes: "bg-rose-50 text-rose-800 border-rose-300", subText, isWarning: false };
+                default:
+                    return { classes: "bg-emerald-50 text-emerald-900 border-emerald-300", subText, isWarning: false };
+            }
+        }
+
+        function renderMatrix() {
+            const head = document.getElementById("matrixHead");
+            const body = document.getElementById("matrixBody");
+            const searchQuery = (document.getElementById("searchInput").value || "").toLowerCase().trim();
+            const deptFilter = document.getElementById("deptFilter").value;
+
+            // Render Table Header
+            head.innerHTML = `
+                <tr>
+                    <th class="sticky-col-1 bg-slate-100 px-3 py-3 min-w-[110px] border-r border-slate-200">รหัสพนักงาน</th>
+                    <th class="sticky-col-2 bg-slate-100 px-3 py-3 min-w-[165px] border-r border-slate-200">ชื่อ - นามสกุล</th>
+                    <th class="px-3 py-3 min-w-[125px] border-r border-slate-200">แผนก</th>
+                    ${scheduleDates.map((dateLabel, dIdx) => `
+                        <th class="px-2 py-2.5 text-center min-w-[112px] border-r border-slate-200">
+                            <input type="text" value="${escapeHtml(dateLabel)}"
+                                   onchange="updateDateHeader(${dIdx}, this.value)"
+                                   class="w-full text-center font-bold text-slate-800 bg-transparent hover:bg-white focus:bg-white rounded px-1 py-0.5 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        </th>
+                    `).join("")}
+                    <th class="px-3 py-3 text-center min-w-[56px]">ลบ</th>
+                </tr>
+            `;
+
+            // Filter rows while keeping original index
+            const filteredRows = scheduleRows
+                .map((row, originalIndex) => ({ row, originalIndex }))
+                .filter(({ row }) => {
+                    const matchDept = deptFilter === "ALL" || row.dept.toLowerCase() === deptFilter.toLowerCase();
+                    const matchSearch = !searchQuery ||
+                        row.empId.toLowerCase().includes(searchQuery) ||
+                        row.empName.toLowerCase().includes(searchQuery);
+                    return matchDept && matchSearch;
+                });
+
+            if (filteredRows.length === 0) {
+                body.innerHTML = `
+                    <tr>
+                        <td colspan="${scheduleDates.length + 4}" class="py-10 text-center text-slate-400">
+                            ไม่พบข้อมูลพนักงานที่ตรงกับเงื่อนไขการค้นหา
+                        </td>
+                    </tr>
+                `;
+            } else {
+                body.innerHTML = filteredRows.map(({ row, originalIndex }) => `
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="sticky-col-1 bg-white px-2.5 py-2 border-r border-slate-200">
+                            <input type="text" value="${escapeHtml(row.empId)}"
+                                   placeholder="รหัส..."
+                                   onchange="updateRowField(${originalIndex}, 'empId', this.value)"
+                                   class="w-full font-mono text-xs font-semibold px-2 py-1.5 rounded-lg border ${!row.empId ? 'cell-warning' : 'border-slate-200 focus:border-brand-500'} focus:outline-none">
+                        </td>
+                        <td class="sticky-col-2 bg-white px-2.5 py-2 border-r border-slate-200">
+                            <input type="text" value="${escapeHtml(row.empName)}"
+                                   placeholder="ชื่อพนักงาน..."
+                                   onchange="updateRowField(${originalIndex}, 'empName', this.value)"
+                                   class="w-full text-xs font-medium px-2 py-1.5 rounded-lg border border-slate-200 focus:border-brand-500 focus:outline-none">
+                        </td>
+                        <td class="px-2.5 py-2 border-r border-slate-200">
+                            <select onchange="updateRowField(${originalIndex}, 'dept', this.value)"
+                                    class="w-full text-xs bg-white border border-slate-200 rounded-lg px-2 py-1.5 focus:border-brand-500 focus:outline-none">
+                                ${["Service", "Sushi", "Hot Kitchen", "Korean", "Bar", "Admin/Manager"].map(d =>
+                                    `<option value="${d}" ${row.dept === d ? 'selected' : ''}>${d}</option>`
+                                ).join("")}
+                            </select>
+                        </td>
+                        ${row.shifts.map((cellObj, sIdx) => {
+                            const badge = getShiftBadgeStyle(cellObj);
+                            const displayWebCode = escapeHtml(cellObj.webtimeCode || "?");
+                            return `
+                                <td class="px-1.5 py-1.5 border-r border-slate-200 align-middle">
+                                    <div class="rounded-xl border px-1.5 py-1 flex flex-col items-center justify-center transition ${badge.classes}">
+                                        <!-- Top: Editable Quick Input (accepts 2-digit short code like 81 or 4-digit 8107) + Dropdown Picker -->
+                                        <div class="flex items-center justify-center gap-0.5 w-full">
+                                            <input type="text"
+                                                   value="${displayWebCode}"
+                                                   title="พิมพ์รหัสย่อ (เช่น 81, 82, 91, 41, 51) แล้วกด Enter"
+                                                   onfocus="this.select()"
+                                                   onkeydown="if(event.key==='Enter'){ this.blur(); }"
+                                                   onchange="handleCellQuickInput(${originalIndex}, ${sIdx}, this.value)"
+                                                   class="w-12 text-center font-mono font-extrabold text-sm bg-transparent border-b border-transparent hover:border-slate-400 focus:border-brand-600 focus:bg-white/90 rounded px-0.5 focus:outline-none">
+                                            <select aria-label="เลือกรหัสกะ"
+                                                    onchange="handleCellQuickInput(${originalIndex}, ${sIdx}, this.value)"
+                                                    class="w-4 text-[11px] bg-transparent cursor-pointer focus:outline-none opacity-70 hover:opacity-100">
+                                                <option value="" disabled selected>▾</option>
+                                                ${shiftLegend.map(s =>
+                                                    `<option value="${escapeHtml(s.shortCode)}">${escapeHtml(s.shortCode)} &rarr; ${escapeHtml(s.webtimeCode)} (${escapeHtml(s.timeRange)})</option>`
+                                                ).join("")}
+                                            </select>
+                                        </div>
+                                        <!-- Bottom: Short code & Time Range subtitle -->
+                                        <span class="text-[10px] leading-tight opacity-85 truncate max-w-[98px] mt-0.5 font-medium">
+                                            ${escapeHtml(badge.subText)}
+                                        </span>
+                                    </div>
+                                </td>
+                            `;
+                        }).join("")}
+                        <td class="px-2 py-2 text-center">
+                            <button onclick="deleteStaffRow(${originalIndex})" title="ลบแถวพนักงาน" class="text-slate-400 hover:text-rose-600 p-1.5 rounded-lg hover:bg-rose-50 transition">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `).join("");
+            }
+
+            lucide.createIcons({ root: body });
+            updateSummaryStats();
+        }
+
+        function updateDateHeader(dIdx, newVal) {
+            scheduleDates[dIdx] = newVal.trim() || `วันที่ ${dIdx + 1}`;
+        }
+
+        function updateRowField(rowIdx, field, val) {
+            scheduleRows[rowIdx][field] = val.trim();
+            updateSummaryStats();
+        }
+
+        // Handles both typing a 2-digit short code (e.g., "81" -> "8107") and picking from dropdown
+        function handleCellQuickInput(rowIdx, colIdx, rawVal) {
+            const cleaned = String(rawVal ?? "").trim().toUpperCase();
+            if (!cleaned) return;
+
+            const rule = resolveShiftRule(cleaned);
+            if (rule) {
+                scheduleRows[rowIdx].shifts[colIdx] = {
+                    shortCode: rule.shortCode,
+                    webtimeCode: rule.webtimeCode,
+                    confidence: "high"
+                };
+            } else {
+                scheduleRows[rowIdx].shifts[colIdx] = {
+                    shortCode: cleaned,
+                    webtimeCode: cleaned,
+                    confidence: cleaned === "?" ? "low" : "high"
+                };
+            }
+            renderMatrix();
+        }
+
+        function addStaffRow() {
+            const defaultRule = shiftLegend[0] || DEFAULT_SHIFT_LEGEND[0];
+            scheduleRows.push({
+                empId: "",
+                empName: "พนักงานใหม่",
+                dept: "Service",
+                shifts: scheduleDates.map(() => normalizeShiftCell(defaultRule.shortCode, "high"))
+            });
+            renderMatrix();
+            showToast("เพิ่มแถวพนักงานใหม่แล้ว กรุณากรอกรหัสพนักงาน", "info");
+        }
+
+        function deleteStaffRow(rowIdx) {
+            scheduleRows.splice(rowIdx, 1);
+            renderMatrix();
+            showToast("ลบรายการพนักงานเรียบร้อย", "info");
+        }
+
+        function addDateColumn() {
+            const nextNum = scheduleDates.length + 1;
+            scheduleDates.push(`วันที่ ${nextNum}`);
+            const defaultRule = shiftLegend[0] || DEFAULT_SHIFT_LEGEND[0];
+            scheduleRows.forEach(r => r.shifts.push(normalizeShiftCell(defaultRule.shortCode, "high")));
+            renderMatrix();
+            showToast("เพิ่มคอลัมน์วันใหม่เรียบร้อย", "info");
+        }
+
+        function removeLastDateColumn() {
+            if (scheduleDates.length <= 1) {
+                showToast("ต้องมีคอลัมน์วันที่อย่างน้อย 1 วัน", "warning");
+                return;
+            }
+            scheduleDates.pop();
+            scheduleRows.forEach(r => r.shifts.pop());
+            renderMatrix();
+            showToast("ลบคอลัมน์วันสุดท้ายเรียบร้อย", "info");
+        }
+
+        function updateSummaryStats() {
+            let workingCount = 0;
+            let offLeaveCount = 0;
+            let warningCount = 0;
+
+            scheduleRows.forEach(row => {
+                if (!row.empId || row.empId.trim() === "") warningCount++;
+
+                row.shifts.forEach(cell => {
+                    const webCode = (cell?.webtimeCode || "").trim().toUpperCase();
+                    const found = resolveShiftRule(webCode) || resolveShiftRule(cell?.shortCode);
+                    if (!found || webCode === "?" || webCode === "" || cell?.confidence === "low") {
+                        warningCount++;
+                    } else if (found.category === "off" || found.category === "leave") {
+                        offLeaveCount++;
+                    } else {
+                        workingCount++;
+                    }
+                });
+            });
+
+            document.getElementById("statTotalStaff").textContent = `${scheduleRows.length} คน`;
+            document.getElementById("statWorkingShifts").textContent = `${workingCount} กะ`;
+            document.getElementById("statOffLeave").textContent = `${offLeaveCount} วัน`;
+            document.getElementById("statWarnings").textContent = `${warningCount} ช่อง`;
+        }
+
+        function validateAllCells(notify = false) {
+            renderMatrix();
+            const warningText = document.getElementById("statWarnings").textContent;
+            const count = parseInt(warningText, 10) || 0;
+            if (notify) {
+                if (count === 0) {
+                    showToast("ยอดเยี่ยม! ข้อมูลพนักงานและรหัสกะ 4 หลักครบถ้วนพร้อมส่งเข้า RptDetailKa.aspx", "success");
+                } else {
+                    showToast(`พบข้อมูลที่ต้องตรวจสอบ ${count} จุด (ช่องกรอบเส้นประสีแดง)`, "warning");
+                }
+            }
+            return count;
+        }
+
+        // ==========================================
+        // 8. WEBTIME BRIDGE: AUTO-FILL SCRIPT FOR RptDetailKa.aspx & EXPORTS
+        // ==========================================
+        function openBridgeModal() {
+            generateAutoFillScript();
+            generateTSVPreview();
+            document.getElementById("bridgeModal").classList.remove("hidden");
+            switchBridgeTab("script");
+        }
+
+        function closeBridgeModal() {
+            document.getElementById("bridgeModal").classList.add("hidden");
+        }
+
+        function switchBridgeTab(tabName) {
+            ["script", "tsv", "export"].forEach(t => {
+                const btn = document.getElementById(`tabBtn-${t}`);
+                const content = document.getElementById(`tabContent-${t}`);
+                if (t === tabName) {
+                    btn.className = "bridge-tab-btn px-4 py-2.5 text-sm font-bold rounded-t-xl border-t border-x border-slate-200 bg-white text-brand-700 -mb-px flex items-center gap-2";
+                    content.classList.remove("hidden");
+                } else {
+                    btn.className = "bridge-tab-btn px-4 py-2.5 text-sm font-medium rounded-t-xl text-slate-600 hover:text-slate-900 flex items-center gap-2";
+                    content.classList.add("hidden");
+                }
+            });
+        }
+
+        function generateAutoFillScript() {
+            const rowSelector = document.getElementById("selRow")?.value || "table tr";
+            const customInputSelector = document.getElementById("selInput")?.value || "select:not([disabled]), input[type='text']:not([readonly]):not([disabled])";
+            const matchMode = document.getElementById("matchMode")?.value || "empId";
+            const fillMode = document.getElementById("fillMode")?.value || "smart";
+            const postbackMode = document.getElementById("postbackMode")?.value || "safeChange";
+
+            let effectiveInputSelector = customInputSelector;
+            if (fillMode === "selectOnly") {
+                effectiveInputSelector = "select:not([disabled])";
+            } else if (fillMode === "inputOnly") {
+                effectiveInputSelector = "input[type='text']:not([readonly]):not([disabled])";
+            }
+
+            // Prepare payload with 4-digit webtimeCodes (e.g. 8107, 8207, 8109, 8110, 8113)
+            const payloadData = scheduleRows.map(r => ({
+                empId: r.empId,
+                empName: r.empName,
+                dept: r.dept,
+                shifts: r.shifts.map(s => s.webtimeCode),
+                shortShifts: r.shifts.map(s => s.shortCode)
+            }));
+
+            const scriptCode = `/* ============================================================================
+ * SUKISHI WEBTIME AUTO-FILL SCRIPT FOR:
+ * ${TARGET_WEBTIME_URL}
+ * วิธีใช้: เปิดหน้า RptDetailKa.aspx -> กด F12 (Console) -> วางโค้ดนี้แล้วกด Enter
+ * ============================================================================ */
+(function() {
+    const TARGET_URL = ${JSON.stringify(TARGET_WEBTIME_URL)};
+    const scheduleData = ${JSON.stringify(payloadData, null, 2)};
+    const dates = ${JSON.stringify(scheduleDates)};
+    const ROW_SELECTOR = ${JSON.stringify(rowSelector)};
+    const INPUT_SELECTOR = ${JSON.stringify(effectiveInputSelector)};
+    const MATCH_BY = ${JSON.stringify(matchMode)}; // 'empId' or 'empName'
+    const TRIGGER_CHANGE = ${JSON.stringify(postbackMode === "safeChange")};
+
+    if (!window.location.href.toLowerCase().includes('rptdetailka')) {
+        console.warn('[Webtime Bridge] คำเตือน: คุณไม่ได้อยู่ในหน้า RptDetailKa.aspx (URL ปัจจุบัน: ' + window.location.href + ')');
+    }
+
+    let matchedEmployees = 0;
+    let filledCells = 0;
+    const rows = Array.from(document.querySelectorAll(ROW_SELECTOR));
+
+    scheduleData.forEach(emp => {
+        const key = (MATCH_BY === 'empId' ? emp.empId : emp.empName).trim();
+        if (!key) return;
+
+        // ค้นหาแถวในหน้า RptDetailKa.aspx ที่มีรหัสพนักงานหรือชื่อตรงกัน (เลือกแถวที่ลึกที่สุดเพื่อป้องกันจับโดนตารางแม่)
+        const matchingRows = rows.filter(tr => tr.innerText && tr.innerText.includes(key));
+        const targetRow = matchingRows.length > 0 ? matchingRows[matchingRows.length - 1] : null;
+
+        if (!targetRow) {
+            console.warn('[Webtime Bridge] ไม่พบพนักงานในหน้าเว็บ:', key, emp.empName);
+            return;
+        }
+
+        matchedEmployees++;
+        const controls = Array.from(targetRow.querySelectorAll(INPUT_SELECTOR));
+
+        emp.shifts.forEach((webtimeCode, dayIdx) => {
+            const ctrl = controls[dayIdx];
+            if (!ctrl || !webtimeCode || webtimeCode === '?') return;
+
+            const codeUpper = webtimeCode.trim().toUpperCase();
+
+            if (ctrl.tagName === 'SELECT') {
+                // ค้นหา <option> ที่ value หรือข้อความขึ้นต้น/มีรหัสกะ 4 หลัก (เช่น 8107, 8207, 8109, 8110, 8113)
+                const opt = Array.from(ctrl.options).find(o => {
+                    const v = o.value.trim().toUpperCase();
+                    const t = o.text.trim().toUpperCase();
+                    return v === codeUpper || t === codeUpper || t.startsWith(codeUpper + ' ') || t.startsWith(codeUpper + ':') || t.includes(codeUpper);
+                });
+                if (opt) {
+                    ctrl.value = opt.value;
+                    if (TRIGGER_CHANGE) {
+                        ctrl.dispatchEvent(new Event('change', { bubbles: true }));
+                    }
+                    ctrl.style.backgroundColor = '#fef3c7';
+                    ctrl.style.border = '2px solid #f59e0b';
+                    filledCells++;
+                } else {
+                    console.warn(\`[Webtime Bridge] พนักงาน \${key} วันที่ \${dates[dayIdx]}: ไม่พบตัวเลือก "\${codeUpper}" ใน Dropdown\`);
+                }
+            } else {
+                ctrl.value = codeUpper;
+                if (TRIGGER_CHANGE) {
+                    ctrl.dispatchEvent(new Event('input', { bubbles: true }));
+                    ctrl.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+                ctrl.style.backgroundColor = '#fef3c7';
+                ctrl.style.border = '2px solid #f59e0b';
+                filledCells++;
+            }
+        });
+    });
+
+    console.log(
+        \`%c[Webtime Bridge - RptDetailKa] เสร็จสิ้น! จับคู่พนักงานได้ \${matchedEmployees}/\${scheduleData.length} คน และเติมรหัสกะ 4 หลักไปทั้งหมด \${filledCells} ช่อง (กรุณาตรวจสอบช่องไฮไลต์สีเหลืองก่อนกดปุ่มบันทึก)\`,
+        'color: #059669; font-weight: bold; font-size: 13px;'
+    );
+})();`;
+
+            document.getElementById("generatedScriptArea").value = scriptCode;
+        }
+
+        function generateTSVPreview() {
+            const header = ["รหัสพนักงาน", "ชื่อ-นามสกุล", "แผนก", ...scheduleDates].join("\t");
+            const lines = scheduleRows.map(r => [r.empId, r.empName, r.dept, ...r.shifts.map(s => s.webtimeCode)].join("\t"));
+            document.getElementById("generatedTsvArea").value = [header, ...lines].join("\n");
+        }
+
+        function copyTextFromElement(elementId, successMsg) {
+            const el = document.getElementById(elementId);
+            el.select();
+            el.setSelectionRange(0, 999999);
+            try {
+                document.execCommand("copy");
+                showToast(successMsg, "success");
+            } catch (err) {
+                showToast("ไม่สามารถคัดลอกอัตโนมัติได้ กรุณากด Ctrl+C ด้วยตนเอง", "warning");
+            }
+        }
+
+        function copyScriptToClipboard() {
+            copyTextFromElement("generatedScriptArea", "คัดลอกสคริปต์ RptDetailKa.aspx แล้ว! นำไปวางใน Console (F12) ได้เลย");
+        }
+
+        function copyTSVToClipboard() {
+            copyTextFromElement("generatedTsvArea", "คัดลอกข้อมูลรหัสกะ 4 หลักแล้ว! กดวาง (Ctrl+V) ใน Excel ได้ทันที");
+        }
+
+        function exportCSV() {
+            const headers = ["รหัสพนักงาน", "ชื่อ-นามสกุล", "แผนก", ...scheduleDates];
+            const escapeCsv = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
+
+            const csvRows = [
+                headers.map(escapeCsv).join(","),
+                ...scheduleRows.map(r => [r.empId, r.empName, r.dept, ...r.shifts.map(s => s.webtimeCode)].map(escapeCsv).join(","))
+            ];
+
+            const csvContent = "\uFEFF" + csvRows.join("\n");
+            const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+            triggerDownload(blob, `sukishi_RptDetailKa_${new Date().toISOString().slice(0, 10)}.csv`);
+            showToast("ดาวน์โหลดไฟล์ CSV (รหัสกะ 4 หลัก) เรียบร้อยแล้ว", "success");
+        }
+
+        function exportJSON() {
+            const payload = {
+                exportedAt: new Date().toISOString(),
+                targetSystem: TARGET_WEBTIME_URL,
+                shiftMapping: shiftLegend,
+                dates: scheduleDates,
+                employees: scheduleRows.map(r => ({
+                    empId: r.empId,
+                    empName: r.empName,
+                    dept: r.dept,
+                    shifts: r.shifts
+                }))
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+            triggerDownload(blob, `sukishi_RptDetailKa_${new Date().toISOString().slice(0, 10)}.json`);
+            showToast("ดาวน์โหลดไฟล์ JSON เรียบร้อยแล้ว", "success");
+        }
+
+        function triggerDownload(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;");
+        }
+
+        // ==========================================
+        // 9. TOAST NOTIFICATION SYSTEM
+        // ==========================================
+        function showToast(message, type = "info") {
+            const container = document.getElementById("toastContainer");
+            if (!container) return;
+
+            const styles = {
+                success: "bg-emerald-900 text-white border-emerald-700",
+                warning: "bg-amber-900 text-white border-amber-700",
+                error: "bg-rose-900 text-white border-rose-700",
+                info: "bg-slate-900 text-white border-slate-700"
+            };
+
+            const toast = document.createElement("div");
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-medium flex items-center justify-between gap-3 transition-all duration-300 ${styles[type] || styles.info}`;
+            toast.innerHTML = `
+                <span>${escapeHtml(message)}</span>
+                <button onclick="this.parentElement.remove()" class="text-white/70 hover:text-white shrink-0">&times;</button>
+            `;
+
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = "0";
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+    </script>
+</body>
+</html>
