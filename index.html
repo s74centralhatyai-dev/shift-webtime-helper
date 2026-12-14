@@ -640,6 +640,12 @@
             document.getElementById("dropZone").classList.remove("hidden");
         }
 
+        function toDayKey(dayVal) {
+            const s = (dayVal ?? "").toString().trim();
+            const n = parseInt(s, 10);
+            return Number.isNaN(n) ? s : String(n);
+        }
+
         async function analyzeScheduleImage() {
             if (!state.imageBase64) {
                 showToast("กรุณาอัปโหลดรูปภาพตารางกะก่อน", "error");
@@ -662,14 +668,14 @@
                 .join("\n");
 
             const systemPrompt = `คุณคือผู้เชี่ยวชาญการอ่านตารางกะการทำงาน (Shift Schedule OCR) ของร้านอาหาร Sukishi
-อ่านรูปภาพตารางกะทีละคนและทีละเลขวันอย่างแม่นยำ ห้ามเลื่อนช่องกะของวันถัดไปเมื่อมีช่องว่างหรือรอยขีดฆ่า
+อ่านรูปภาพตารางกะทีละคนและทีละเลขวันอย่างแม่นยำ ห้ามคืนค่ากะว่างถ้าในช่องมีตัวเลขหรือตัวอักษรปรากฏอยู่
 
 กฎสำคัญ:
 1. พนักงานแต่ละคนอาจมีแถวย่อย Change / Brake / OT ต่อท้าย ให้ดึงรหัสกะจากแถวหลักของคนนั้น และหากมีการขีดฆ่าแล้วเขียนรหัสใหม่ทับ ให้อ่านรหัสใหม่ที่ถูกต้อง
-2. คืนค่ากะของแต่ละคนในรูป "dayShifts" เป็น Object ที่ระบุเลขวันชัดเจน เช่น {"21": "61", "26": "V", "28": "61", "10": "81"} เพื่อให้ตรงกับหัวตาราง 100%
+2. คืนค่ากะของแต่ละคนใน "entries" เป็นรายการคู่ {"day": "21", "shift": "61"} ให้ครบทุกวันที่มีรหัสกะในแถวหลักของคนนั้น ห้ามปล่อย entries เป็นลิสต์ว่างเมื่อมีรหัสกะในภาพ
 3. แยก "empId" (รหัสพนักงาน เช่น 565206, 572441, 610161, 611202, 690207) ออกจากชื่อเสมอ
 4. หากวันไหนมีรอยขีดฆ่า ลายมือทับซ้อน หรืออ่านไม่ชัวร์ ให้ใส่เลขวันนั้น (เช่น "10", "26") ลงใน "uncertainDays"
-5. แปลงรหัสย่อตามตารางนี้:
+5. รหัสกะที่พบบ่อยในใบตารางกะนี้ ได้แก่ 61, 81, 82, 51, 52, 41, H, V, A (แปลงตามตารางด้านล่าง):
 ${legendText}`;
 
             const responseSchema = {
@@ -686,10 +692,20 @@ ${legendText}`;
                                 empId: { type: "STRING" },
                                 name: { type: "STRING" },
                                 dept: { type: "STRING" },
-                                dayShifts: { type: "OBJECT" },
+                                entries: {
+                                    type: "ARRAY",
+                                    items: {
+                                        type: "OBJECT",
+                                        properties: {
+                                            day: { type: "STRING" },
+                                            shift: { type: "STRING" }
+                                        },
+                                        required: ["day", "shift"]
+                                    }
+                                },
                                 uncertainDays: { type: "ARRAY", items: { type: "STRING" } }
                             },
-                            required: ["name", "dayShifts"]
+                            required: ["name", "entries"]
                         }
                     }
                 },
@@ -735,16 +751,18 @@ ${legendText}`;
                     days: daysList,
                     dayNames: parsed.dayNames,
                     employees: (parsed.employees || []).map(emp => {
-                        const mapObj = emp.dayShifts || {};
-                        const shifts = daysList.map(d => {
-                            const key = String(parseInt(d, 10) || d).trim();
-                            const val = mapObj[key] ?? mapObj[d] ?? "";
-                            return normalizeShiftCode(val);
+                        const dayToShift = {};
+                        (emp.entries || []).forEach(item => {
+                            const dk = toDayKey(item?.day);
+                            const sv = (item?.shift ?? "").toString().trim();
+                            if (dk && sv) dayToShift[dk] = normalizeShiftCode(sv);
                         });
+
+                        const shifts = daysList.map(d => dayToShift[toDayKey(d)] || "");
                         const uncertainIndices = [];
                         (emp.uncertainDays || []).forEach(ud => {
-                            const uKey = String(parseInt(ud, 10) || ud).trim();
-                            const idx = daysList.findIndex(d => (String(parseInt(d, 10) || d).trim()) === uKey);
+                            const uKey = toDayKey(ud);
+                            const idx = daysList.findIndex(d => toDayKey(d) === uKey);
                             if (idx !== -1 && !uncertainIndices.includes(idx)) uncertainIndices.push(idx);
                         });
                         return {
@@ -813,8 +831,8 @@ ${legendText}`;
                     state.schedule.period = `${state.schedule.period} + ${periodText}`;
                 }
                 incomingDays.forEach((d, idx) => {
-                    const key = String(parseInt(d, 10) || d);
-                    const exists = state.schedule.days.some(x => (String(parseInt(x, 10) || x)) === key);
+                    const key = toDayKey(d);
+                    const exists = state.schedule.days.some(x => toDayKey(x) === key);
                     if (!exists) {
                         state.schedule.days.push(d);
                         state.schedule.dayNames.push(incomingDayNames[idx] || "");
@@ -852,8 +870,8 @@ ${legendText}`;
                 }
 
                 incomingDays.forEach((d, i) => {
-                    const dayKey = String(parseInt(d, 10) || d);
-                    const masterIdx = state.schedule.days.findIndex(x => (String(parseInt(x, 10) || x)) === dayKey);
+                    const dayKey = toDayKey(d);
+                    const masterIdx = state.schedule.days.findIndex(x => toDayKey(x) === dayKey);
                     if (masterIdx === -1) return;
 
                     const normShift = normalizeShiftCode(emp.shifts?.[i] || "");
@@ -1165,7 +1183,7 @@ ${legendText}`;
             const offHandling = document.getElementById("offHandlingSelect")?.value || "keepCode";
             const effectiveCut = cutOption === "FOLLOW_TABLE" ? getActiveDateCutMode() : cutOption;
 
-            const cleanDays = state.schedule.days.map(d => String(parseInt(d, 10) || d.trim()));
+            const cleanDays = state.schedule.days.map(d => toDayKey(d));
             const employeesPayload = state.schedule.employees.map(e => {
                 const dayMap = {};
                 e.shifts.forEach((code, idx) => {
