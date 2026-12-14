@@ -1229,99 +1229,90 @@ ${legendText}
 
         function generateWebtimeScript() {
             const matchBy = document.getElementById("matchKeySelect")?.value || "empId";
-            const dayMatchMode = document.getElementById("dayMatchModeSelect")?.value || "byDateHeader";
             const offHandling = document.getElementById("offHandlingSelect")?.value || "keepCode";
 
+            const cleanDays = state.schedule.days.map(d => String(parseInt(d, 10) || d.trim()));
             const cleanPayload = {
                 targetUrl: TARGET_WEBTIME_URL,
                 period: state.schedule.period,
-                days: state.schedule.days.map(d => String(parseInt(d, 10) || d.trim())),
-                employees: state.schedule.employees.map(e => ({
-                    empId: e.empId.trim(),
-                    name: e.name.trim(),
-                    dept: e.dept.trim(),
-                    shifts: e.shifts.map(code => {
+                employees: state.schedule.employees.map(e => {
+                    const dayMap = {};
+                    e.shifts.forEach((code, idx) => {
+                        const dayKey = cleanDays[idx];
                         const normalized = normalizeShiftCode(code);
-                        if (offHandling === "skipOff" && normalized === "OFF") return "";
-                        return normalized;
-                    })
-                }))
+                        if (!dayKey || !normalized) return;
+                        if (offHandling === "skipOff" && normalized === "OFF") return;
+                        dayMap[dayKey] = normalized;
+                    });
+                    return {
+                        empId: e.empId.trim(),
+                        name: e.name.trim(),
+                        days: dayMap
+                    };
+                })
             };
 
             const scriptCode = `// =========================================================================
-// Sukishi Webtime Auto-Fill Helper (รองรับโครงสร้าง 2 แถว/คน ของหน้า WebKa.aspx)
+// Sukishi Webtime Auto-Fill Helper (WebKa.aspx - จับคู่ตามตำแหน่งคอลัมน์หัวตาราง)
 // รอบตารางกะ: ${cleanPayload.period}
-// วิธีใช้: เปิดหน้า ${TARGET_WEBTIME_URL} -> กด F12 -> Console -> วางโค้ดนี้แล้วกด Enter
 // =========================================================================
 (function() {
-    const scheduleData = ${JSON.stringify(cleanPayload, null, 2)};
+    const schedules = ${JSON.stringify(cleanPayload.employees, null, 2)};
     const MATCH_BY = "${matchBy}";
-    const DAY_MATCH_MODE = "${dayMatchMode}";
 
-    console.log("🚀 เริ่มตรวจสอบและเติมข้อมูลลงหน้า WebKa.aspx (" + scheduleData.employees.length + " คน)...");
+    let mainTable = null;
+    let dayColumnMap = {};
 
-    // 1. ตรวจจับเลขวันที่บนหัวตารางของ WebKa.aspx (เช่น 1, 2, 3, ..., 8)
-    const allTables = Array.from(document.querySelectorAll("table"));
-    let dateHeaders = [];
-    for (const tbl of allTables) {
-        const ths = Array.from(tbl.querySelectorAll("th, td"));
-        const foundNums = [];
-        ths.forEach(cell => {
-            const firstLine = (cell.innerText || "").trim().split(/\\s+/)[0];
-            if (/^([1-9]|[12][0-9]|3[01])$/.test(firstLine) && cell.querySelectorAll("input").length === 0) {
-                foundNums.push(firstLine);
+    for (const tbl of document.querySelectorAll("table")) {
+        const tempMap = {};
+        let count = 0;
+        for (const tr of tbl.rows) {
+            Array.from(tr.cells).forEach((cell, colIdx) => {
+                const firstToken = (cell.innerText || "").trim().split(/\\s+/)[0];
+                if (/^([1-9]|[12][0-9]|3[01])$/.test(firstToken) && cell.querySelectorAll("input,select").length === 0) {
+                    tempMap[firstToken] = colIdx;
+                    count++;
+                }
+            });
+            if (count >= 7) {
+                mainTable = tbl;
+                dayColumnMap = tempMap;
+                break;
             }
-        });
-        if (foundNums.length >= 5) {
-            dateHeaders = foundNums;
-            break;
         }
+        if (mainTable) break;
     }
-    console.log("📅 เลขวันที่บนหัวตารางที่ตรวจพบในหน้าเว็บ:", dateHeaders.length ? dateHeaders.join(", ") : "ไม่พบ (ใช้ลำดับช่องแทน)");
 
-    // 2. ค้นหาแถวกรอกกะ (แถวบนของพนักงานแต่ละคนที่มี input type='text' เรียงตามวัน)
-    const allRows = Array.from(document.querySelectorAll("table tr"));
-    let matchedRows = 0;
+    if (!mainTable) {
+        alert("❌ ไม่พบตารางวันที่ในหน้า WebKa.aspx กรุณากด 'แสดงรายการกะงาน' ก่อนรันสคริปต์");
+        return;
+    }
+
+    let matchedEmp = 0;
     let filledCells = 0;
 
-    scheduleData.employees.forEach(emp => {
-        const empId = String(emp.empId || "").trim();
-        const empName = String(emp.name || "").trim();
-        const keyword = (MATCH_BY === "empId" && empId) ? empId : (empName || empId);
-        if (!keyword) return;
-
-        // หา <tr> ที่มีรหัส/ชื่อพนักงาน และมีช่อง input text สำหรับกรอกรหัสกะ (ไม่ใช่ checkbox แถวล่าง)
-        const targetRow = allRows.find(tr => {
-            const text = tr.innerText || "";
-            if (!text.includes(keyword)) return false;
-            const textInputs = Array.from(tr.querySelectorAll("input[type='text'], input:not([type])"))
-                .filter(el => !el.disabled && !el.readOnly && el.type !== "hidden" && el.type !== "checkbox");
-            return textInputs.length >= 3;
+    Array.from(mainTable.rows).forEach(tr => {
+        const rowText = (tr.innerText || "").trim();
+        const emp = schedules.find(s => {
+            const key = (MATCH_BY === "empId" && s.empId) ? s.empId : (s.name || s.empId);
+            return key && rowText.includes(String(key).trim());
         });
+        if (!emp) return;
 
-        if (!targetRow) {
-            console.warn("⚠️ ไม่พบในหน้านี้ (อาจอยู่หน้าถัดไป 2, 3...):", keyword, empName);
-            return;
-        }
+        const hasShiftInput = Array.from(tr.querySelectorAll("input[type='text'], input:not([type])"))
+            .some(el => !el.disabled && !el.readOnly && el.type !== "hidden" && el.type !== "checkbox");
+        if (!hasShiftInput) return;
 
-        matchedRows++;
-        const rowInputs = Array.from(targetRow.querySelectorAll("input[type='text'], input:not([type])"))
-            .filter(el => !el.disabled && !el.readOnly && el.type !== "hidden" && el.type !== "checkbox" && el.offsetParent !== null);
-
-        emp.shifts.forEach((shiftCode, dayIdx) => {
+        matchedEmp++;
+        Object.entries(emp.days).forEach(([dayStr, shiftCode]) => {
             if (!shiftCode) return;
-            const dayNum = scheduleData.days[dayIdx];
-            let targetInputIdx = dayIdx;
+            const colIdx = dayColumnMap[String(parseInt(dayStr, 10))];
+            if (colIdx === undefined) return;
 
-            if (DAY_MATCH_MODE === "byDateHeader" && dateHeaders.length > 0 && dayNum) {
-                const headerPos = dateHeaders.indexOf(String(dayNum));
-                if (headerPos === -1) return; // วันที่นี้ไม่ได้แสดงในหน้าปัจจุบัน
-                targetInputIdx = headerPos;
-            }
-
-            const inputEl = rowInputs[targetInputIdx];
-            if (inputEl) {
-                inputEl.value = shiftCode;
+            const targetCell = tr.cells[colIdx];
+            const inputEl = targetCell && targetCell.querySelector("input[type='text'], input:not([type])");
+            if (inputEl && !inputEl.disabled && !inputEl.readOnly) {
+                inputEl.value = String(shiftCode).trim();
                 inputEl.style.backgroundColor = "#fef08a";
                 inputEl.style.border = "2px solid #eab308";
                 inputEl.dispatchEvent(new Event("input", { bubbles: true }));
@@ -1331,7 +1322,7 @@ ${legendText}
         });
     });
 
-    alert("✅ เติมข้อมูลลงหน้า WebKa.aspx เรียบร้อย!\\n• จับคู่พนักงานในหน้านี้ได้: " + matchedRows + " / " + scheduleData.employees.length + " คน\\n• เติมช่องกะสำเร็จ: " + filledCells + " ช่อง (ไฮไลต์สีเหลือง)\\n\\n*หากมีพนักงานอยู่หน้าถัดไป (2, 3...) ให้กดเปลี่ยนหน้าแล้ววางสคริปต์เดิมซ้ำได้เลย\\n*ตรวจสอบความถูกต้องก่อนกดปุ่ม 'บันทึกกะงาน'");
+    alert("✅ เติมข้อมูลลงหน้า WebKa.aspx เรียบร้อย!\\n• จับคู่พนักงานในหน้านี้ได้: " + matchedEmp + " / " + schedules.length + " คน\\n• เติมช่องกะตรงตามหัวตาราง: " + filledCells + " ช่อง (ไฮไลต์สีเหลือง)\\n\\n*หากมีหน้าถัดไป (2, 3...) ให้กดเปลี่ยนหน้าแล้ววางสคริปต์เดิมซ้ำได้เลย");
 })();`;
 
             document.getElementById("generatedScriptBox").value = scriptCode;
