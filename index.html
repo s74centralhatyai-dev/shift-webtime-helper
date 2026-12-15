@@ -3,158 +3,174 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ระบบอ่านตารางกะและส่งเข้า WebKa.aspx (Sukishi)</title>
+    <title>Sukishi Shift OCR &amp; Webtime Bridge</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
-        body { font-family: 'Sarabun', sans-serif; background-color: #f8fafc; }
-        .sticky-col-1 { position: sticky; left: 0; z-index: 20; background-color: inherit; }
-        .sticky-col-2 { position: sticky; left: 92px; z-index: 20; background-color: inherit; box-shadow: 2px 0 5px -2px rgba(0,0,0,0.08); }
-        thead th.sticky-col-1, thead th.sticky-col-2 { z-index: 30; background-color: #f1f5f9; }
-        .shift-cell-input { transition: all 0.15s ease; }
-        .shift-cell-input:focus { outline: 2px solid #e11d48; background-color: #fff1f2; z-index: 10; }
-        .uncertain-cell { border: 2px dashed #ef4444 !important; background-color: #fef2f2 !important; }
+        .sticky-col-1 {
+            position: sticky;
+            left: 0;
+            z-index: 20;
+            min-width: 116px;
+            width: 116px;
+            background-color: #ffffff;
+            box-shadow: 2px 0 4px -2px rgba(15, 23, 42, 0.12);
+        }
+        .sticky-col-2 {
+            position: sticky;
+            left: 116px;
+            z-index: 20;
+            min-width: 195px;
+            width: 195px;
+            background-color: #ffffff;
+            box-shadow: 2px 0 6px -2px rgba(15, 23, 42, 0.18);
+        }
+        thead .sticky-col-1,
+        thead .sticky-col-2 {
+            z-index: 30;
+            background-color: #f1f5f9;
+        }
+        tbody tr:hover .sticky-col-1,
+        tbody tr:hover .sticky-col-2 {
+            background-color: #f8fafc;
+        }
+        .uncertain-cell {
+            border: 2px dashed #ef4444 !important;
+            background-color: #fef2f2 !important;
+        }
+        .shift-cell-input:focus {
+            outline: 2px solid #e11d48;
+            background-color: #ffffff;
+        }
     </style>
 </head>
-<body class="text-slate-800 min-h-screen flex flex-col">
-
-    <!-- Top Navigation Bar -->
-    <header class="bg-slate-900 text-white shadow-md sticky top-0 z-40">
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+    <!-- Top Header -->
+    <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-40 shadow-sm">
         <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-                <div class="bg-rose-600 p-2 rounded-lg shadow-inner">
-                    <i data-lucide="calendar-check-2" class="w-6 h-6 text-white"></i>
+                <div class="w-9 h-9 rounded-lg bg-rose-600 flex items-center justify-center font-extrabold text-sm shadow">
+                    SK
                 </div>
                 <div>
-                    <div class="flex items-center gap-2">
-                        <h1 class="text-lg sm:text-xl font-bold tracking-tight">ระบบอ่านตารางกะ &rarr; WebKa.aspx</h1>
-                        <span class="text-[11px] font-semibold bg-amber-400 text-slate-900 px-2 py-0.5 rounded-full">สะสมรายชื่อ &amp; กำหนดช่วงวัน</span>
-                    </div>
-                    <p class="text-xs text-slate-300">สแกนรูปตารางกะสะสมเข้าตาราง ตรวจสอบ/แก้ไขช่วงวันที่ แล้วส่งข้อมูลเข้า WebKa.aspx</p>
+                    <h1 class="font-bold text-sm sm:text-base tracking-tight">ระบบอ่านตารางกะ &amp; ส่งเข้า WebKa.aspx</h1>
+                    <p class="text-[11px] text-slate-400">สแกนรูปตารางกะรายวัน • แปลงรหัส Webtime อัตโนมัติ • ล็อกคอลัมน์หลัก</p>
                 </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-                <div class="flex items-center gap-1.5 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5">
-                    <i data-lucide="key-round" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
-                    <input type="password" id="apiKeyInput" placeholder="วาง Gemini API Key..."
-                           onkeydown="if(event.key==='Enter'){saveApiKeyToLocal();}"
-                           class="bg-transparent text-xs text-white placeholder-slate-400 focus:outline-none w-36 sm:w-48 font-mono">
-                    <button type="button" onclick="toggleApiKeyVisibility()" title="แสดง/ซ่อน API Key"
-                            class="text-slate-400 hover:text-white p-0.5 rounded cursor-pointer">
+                <div class="flex items-center gap-1.5 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1">
+                    <span id="apiKeyStatusBadge" class="text-[11px] font-medium px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-800 shrink-0">ยังไม่ใส่คีย์</span>
+                    <input type="password" id="apiKeyInput" placeholder="Gemini API Key"
+                           class="bg-transparent text-xs text-white placeholder-slate-400 w-32 sm:w-44 focus:outline-none">
+                    <button type="button" onclick="toggleApiKeyVisibility()" title="แสดง/ซ่อนคีย์" class="text-slate-400 hover:text-white p-0.5 cursor-pointer">
                         <i data-lucide="eye" id="apiKeyEyeIcon" class="w-3.5 h-3.5"></i>
                     </button>
-                    <button type="button" onclick="saveApiKeyToLocal()"
-                            class="text-xs font-semibold bg-amber-400 hover:bg-amber-300 text-slate-900 px-2 py-0.5 rounded transition cursor-pointer shrink-0">
+                    <button type="button" onclick="saveApiKeyToLocal()" class="text-[11px] font-bold bg-rose-600 hover:bg-rose-700 text-white px-2 py-0.5 rounded cursor-pointer">
                         บันทึก
                     </button>
-                    <span id="apiKeyStatusBadge" class="text-[11px] font-medium px-2 py-0.5 rounded bg-slate-700 text-slate-300 shrink-0">
-                        ตรวจสอบคีย์
-                    </span>
                 </div>
 
-                <button type="button" onclick="clearAllAccumulatedSchedule()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-950 text-rose-200 hover:text-white text-xs font-medium border border-slate-700 transition cursor-pointer">
-                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
-                    <span>ล้างตารางสะสม</span>
+                <button type="button" onclick="loadDemoSchedule(false)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 cursor-pointer">
+                    ข้อมูลตัวอย่าง
                 </button>
-                <button type="button" onclick="loadDemoSchedule()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium border border-slate-700 transition cursor-pointer">
-                    <i data-lucide="database" class="w-3.5 h-3.5 text-sky-400"></i>
-                    <span>ข้อมูลตัวอย่าง</span>
+                <button type="button" onclick="clearAllAccumulatedSchedule()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-rose-300 text-xs font-medium border border-slate-700 cursor-pointer">
+                    ล้างตาราง
                 </button>
-                <button type="button" onclick="openBridgeModal()" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-bold shadow transition cursor-pointer">
-                    <i data-lucide="zap" class="w-4 h-4"></i>
-                    <span>ส่งเข้า WebKa.aspx</span>
+                <button type="button" onclick="openBridgeModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-bold shadow-sm cursor-pointer">
+                    <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+                    <span>สร้างสคริปต์ WebKa.aspx</span>
                 </button>
             </div>
         </div>
     </header>
 
     <!-- Main Content -->
-    <main class="max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-6 space-y-6 flex-1">
-
-        <!-- Top Section: Image Uploader + Shift Legend Mapping -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-            <!-- Left 7 Cols: Upload & Preview -->
-            <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-                <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50/70">
+    <main class="max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-5 space-y-5 flex-1">
+        <!-- Top Grid: Image Upload (7 cols) + Shift Legend (5 cols) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Left Column: Image Upload & Scan -->
+            <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
+                <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
                     <div class="flex items-center gap-2">
                         <span class="w-6 h-6 rounded-full bg-rose-600 text-white text-xs font-bold flex items-center justify-center">1</span>
-                        <h2 class="font-bold text-slate-800 text-sm sm:text-base">อัปโหลดรูปตารางกะเพื่อสะสมเข้าตาราง</h2>
+                        <h2 class="font-bold text-slate-800 text-sm sm:text-base">อัปโหลด / ถ่ายภาพตารางกะ</h2>
                     </div>
+
                     <div id="imageControls" class="hidden items-center gap-1.5">
                         <button type="button" onclick="rotateImage(-90)" title="หมุนซ้าย 90°" class="p-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 cursor-pointer">
-                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
                         </button>
                         <button type="button" onclick="rotateImage(90)" title="หมุนขวา 90°" class="p-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 cursor-pointer">
-                            <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+                            <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
                         </button>
-                        <button type="button" onclick="toggleZoom()" title="ขยาย/ย่อรูปภาพ" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-medium cursor-pointer">
-                            <i data-lucide="zoom-in" id="zoomIcon" class="w-4 h-4"></i>
-                            <span>ขยายภาพ</span>
+                        <button type="button" id="zoomHandBtn" onclick="toggleZoomAndHand()" title="ขยายภาพและใช้มือจับลากเลื่อนดูเทียบกับตารางกะจริง"
+                                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold cursor-pointer transition">
+                            <i data-lucide="zoom-in" id="zoomIcon" class="w-3.5 h-3.5"></i>
+                            <i data-lucide="hand" id="handIcon" class="w-3.5 h-3.5 text-rose-600"></i>
+                            <span id="zoomHandLabel">ขยาย + ลาก</span>
                         </button>
-                        <button type="button" onclick="togglePanMode()" id="panModeBtn" title="โหมดมือจับลากเลื่อนดูรูปภาพเพื่อเทียบกับตารางกะ" class="inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-medium cursor-pointer">
-                            <i data-lucide="hand" class="w-4 h-4"></i>
-                            <span>มือจับลาก</span>
-                        </button>
-                        <button type="button" onclick="clearImage()" title="ลบรูป" class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 cursor-pointer">
-                            <i data-lucide="x" class="w-4 h-4"></i>
+                        <button type="button" onclick="clearImage()" title="ลบรูปภาพ" class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 cursor-pointer">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                         </button>
                     </div>
                 </div>
 
-                <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
-                    <div id="dropZone"
-                         class="border-2 border-dashed border-slate-300 hover:border-rose-400 rounded-xl p-8 text-center transition cursor-pointer bg-slate-50/50 flex flex-col items-center justify-center min-h-[260px]"
-                         onclick="document.getElementById('fileInput').click()">
-                        <input type="file" id="fileInput" accept="image/*" class="hidden" onchange="handleFileSelect(event)">
-                        <div class="w-14 h-14 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center mb-3">
-                            <i data-lucide="upload-cloud" class="w-7 h-7"></i>
-                        </div>
-                        <p class="font-semibold text-slate-700 text-sm sm:text-base">ลากไฟล์รูปตารางกะมาวางที่นี่ หรือคลิกเพื่อเลือกรูป</p>
-                        <p class="text-xs text-slate-500 mt-1">รองรับ JPG, PNG, WEBP — สแกนกี่รูปก็ได้ ระบบจะรวมและสะสมรายชื่อ/วันที่ลงตารางด้านล่างให้อัตโนมัติ</p>
-                    </div>
+                <div class="p-5 flex-1 flex flex-col justify-center">
+                    <input type="file" id="fileInput" accept="image/*" capture="environment" onchange="handleFileSelect(event)" class="hidden">
 
-                    <div id="previewContainer" class="hidden relative rounded-xl border border-slate-200 bg-slate-900/5 overflow-hidden min-h-[260px] max-h-[420px] flex items-center justify-center">
-                        <div id="imageScrollBox" class="w-full h-[380px] overflow-auto flex items-center justify-center p-2 select-none">
-                            <img id="previewImg" src="" alt="Preview" class="max-w-full max-h-[360px] object-contain transition-transform duration-200 rounded shadow-sm pointer-events-none">
+                    <div id="dropZone" onclick="document.getElementById('fileInput').click()"
+                         class="border-2 border-dashed border-slate-300 hover:border-rose-400 rounded-xl p-8 text-center flex flex-col items-center justify-center cursor-pointer transition bg-slate-50/50">
+                        <div class="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mb-3 border border-rose-100">
+                            <i data-lucide="camera" class="w-7 h-7"></i>
+                        </div>
+                        <p class="text-sm sm:text-base font-bold text-slate-800">คลิกเพื่อถ่ายภาพ หรือลากไฟล์ตารางกะมาวางที่นี่</p>
+                        <p class="text-xs text-slate-500 mt-1 max-w-md">ถ่ายให้เห็นรหัสพนักงาน 6 หลัก หัววัน และรหัสกะชัดเจน (แนะนำแบ่งสแกนทีละ 2–3 คนหากลายมือแน่น)</p>
+                        <div class="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-medium shadow-sm">
+                            <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                            <span>เลือกไฟล์รูปภาพ</span>
                         </div>
                     </div>
 
-                    <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
-                        <div class="text-xs text-slate-500 flex items-center gap-1.5">
-                            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600 shrink-0"></i>
-                            <span>ใช้โหมดมือจับลาก (<i data-lucide="hand" class="w-3.5 h-3.5 inline"></i>) เพื่อเลื่อนดูภาพเทียบกับตารางกะจริงได้ทันที</span>
+                    <div id="previewContainer" class="hidden flex-col gap-4">
+                        <div id="imageScrollBox" class="relative bg-slate-900 rounded-xl overflow-auto max-h-[340px] flex items-center justify-center p-2 border border-slate-300 select-none">
+                            <img id="previewImg" src="" alt="ตัวอย่างตารางกะ" draggable="false" class="max-h-[320px] object-contain transition-transform duration-200 select-none">
                         </div>
 
-                        <button type="button" id="scanBtn" onclick="analyzeScheduleImage()"
-                                class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 disabled:bg-slate-400 text-white font-bold text-sm shadow-sm transition cursor-pointer">
-                            <i data-lucide="scan-line" class="w-4 h-4"></i>
-                            <span>สแกนและสะสมลงตาราง</span>
-                        </button>
+                        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                            <div class="text-xs text-slate-500 flex items-center gap-1.5">
+                                <i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i>
+                                <span>สแกนแล้วจะจับคู่กะรายวันและสะสมเข้าตารางด้านล่างให้อัตโนมัติ</span>
+                            </div>
+                            <button id="scanBtn" type="button" onclick="analyzeScheduleImage()"
+                                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-sm transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                                <i data-lucide="scan-line" class="w-4 h-4"></i>
+                                <span>ให้ AI อ่านและสะสมเข้าตาราง</span>
+                            </button>
+                        </div>
                     </div>
 
-                    <div id="scanLoading" class="hidden bg-rose-50 border border-rose-200 rounded-xl p-3.5 flex items-center gap-3">
-                        <div class="animate-spin rounded-full h-5 w-5 border-2 border-rose-600 border-t-transparent"></div>
-                        <div class="text-xs sm:text-sm text-rose-900 font-medium">
-                            กำลังอ่านรหัสพนักงาน เลขวันที่ และรหัสกะจากรูปภาพเพื่อสะสมลงตาราง...
+                    <div id="scanLoading" class="hidden py-8 text-center space-y-3">
+                        <div class="inline-block w-10 h-10 border-4 border-rose-200 border-t-rose-600 rounded-full animate-spin"></div>
+                        <div>
+                            <p class="text-sm font-bold text-slate-800">กำลังอ่านลายมือ รหัส 6 หลัก และจับคู่กะรายวัน...</p>
+                            <p class="text-xs text-slate-500 mt-0.5">ตรวจสอบแถวหลัก รอยขีดฆ่า และเทียบรหัสกะเป็นรหัส Webtime</p>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <!-- Right 5 Cols: Shift Code Legend Mapping -->
-            <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-                <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-2 bg-slate-50/70">
-                    <div class="flex items-center gap-2 shrink-0">
-                        <i data-lucide="list-checks" class="w-5 h-5 text-rose-600"></i>
-                        <h2 class="font-bold text-slate-800 text-sm sm:text-base">รหัสกะ (<span id="legendCountLabel">169</span>)</h2>
+            <!-- Right Column: Shift Mapping Dictionary (5 cols) -->
+            <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col">
+                <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="sliders-horizontal" class="w-4 h-4 text-rose-600"></i>
+                        <h2 class="font-bold text-slate-800 text-sm sm:text-base">ตั้งค่ารหัสกะ (<span id="legendCountLabel">169</span> รหัส)</h2>
                     </div>
-                    <div class="flex items-center gap-1.5">
+                    <div class="flex items-center gap-2">
                         <input type="text" id="legendSearchInput" oninput="renderShiftLegend()" placeholder="ค้นหารหัส/เวลา..."
-                               class="px-2.5 py-1 text-xs border border-slate-300 rounded-lg bg-white focus:outline-none focus:border-rose-500 w-28 sm:w-32">
-                        <button type="button" onclick="resetShiftLegendDefault()" title="คืนค่าเริ่มต้น 169 รายการ" class="text-xs text-slate-600 hover:text-slate-900 font-semibold inline-flex items-center gap-1 bg-white hover:bg-slate-100 px-2 py-1 rounded-md border border-slate-300 cursor-pointer shrink-0">
+                               class="text-xs border border-slate-300 rounded-md px-2 py-1 w-28 bg-white focus:outline-none focus:border-rose-500">
+                        <button type="button" onclick="resetShiftLegendDefault()" title="คืนค่าเริ่มต้น 169 กะ" class="text-xs text-slate-500 hover:text-slate-800 font-medium inline-flex items-center gap-1 cursor-pointer">
                             <i data-lucide="rotate-ccw" class="w-3 h-3"></i> รีเซ็ต
                         </button>
                         <button type="button" onclick="addShiftCodeRule()" class="text-xs text-rose-600 hover:text-rose-700 font-bold inline-flex items-center gap-1 bg-rose-50 px-2 py-1 rounded-md border border-rose-200 cursor-pointer shrink-0">
@@ -195,7 +211,7 @@
                     <span class="w-6 h-6 rounded-full bg-rose-600 text-white text-xs font-bold flex items-center justify-center">2</span>
                     <div>
                         <h2 class="font-bold text-slate-800 text-sm sm:text-base">ตารางกะสะสม (ตรวจสอบ แก้ไข เพิ่มวัน ก่อนคีย์ลง WebKa.aspx)</h2>
-                        <p id="schedulePeriodLabel" class="text-xs text-slate-500">รอบตารางกะ: ยังไม่ได้ระบุช่วงวันที่</p>
+                        <p id="schedulePeriodLabel" class="text-xs text-slate-500">รอบการปฏิบัติงาน: ยังไม่ได้ระบุช่วงวันที่</p>
                     </div>
                 </div>
 
@@ -229,11 +245,11 @@
                     </div>
 
                     <div class="flex flex-wrap items-center gap-1.5">
-                        <select id="monthCutFilter" onchange="handleDateCutSelectChange()" title="กำหนดช่วงวันที่ที่ต้องการใช้งานและส่งเข้า WebKa.aspx"
+                        <select id="monthCutFilter" onchange="handleDateCutSelectChange()" title="กำหนดช่วงวันที่ที่ต้องการแสดงและส่งข้อมูลเข้า WebKa.aspx"
                                 class="px-3 py-1.5 text-xs sm:text-sm font-semibold border border-rose-300 text-rose-900 bg-rose-50/60 rounded-lg focus:outline-none focus:border-rose-500">
-                            <option value="ALL">ช่วงวันที่: ทุกวันในตาราง (1 - 31)</option>
-                            <option value="DAYS_1_20">ช่วงวันที่: วันที่ 1 - 20</option>
-                            <option value="DAYS_21_31">ช่วงวันที่: วันที่ 21 - 31</option>
+                            <option value="ALL">ช่วงวันที่: ทั้งหมดตามตาราง (1 - 31)</option>
+                            <option value="DAYS_1_20">ช่วงวันที่: วันที่ 1 - 20 ของรอบ</option>
+                            <option value="DAYS_21_31">ช่วงวันที่: วันที่ 21 - 31 ของรอบ</option>
                             <option value="CUSTOM">ช่วงวันที่: กำหนดช่วงวันเอง...</option>
                         </select>
 
@@ -325,10 +341,10 @@
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">ช่วงวันที่ที่จะส่งเข้า WebKa</label>
                         <select id="scriptDateCutSelect" onchange="generateWebtimeScript()" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
-                            <option value="FOLLOW_TABLE">ตามที่ตั้งค่าไว้บนตาราง</option>
+                            <option value="FOLLOW_TABLE">ตามช่วงวันที่ที่เลือกบนตาราง</option>
                             <option value="ALL">ทุกวันในตาราง (1 - 31)</option>
-                            <option value="DAYS_1_20">เฉพาะวันที่ 1 - 20</option>
-                            <option value="DAYS_21_31">เฉพาะวันที่ 21 - 31</option>
+                            <option value="DAYS_1_20">เฉพาะวันที่ 1 - 20 ของรอบ</option>
+                            <option value="DAYS_21_31">เฉพาะวันที่ 21 - 31 ของรอบ</option>
                         </select>
                     </div>
                     <div>
@@ -561,7 +577,7 @@
             scrollStartTop: 0,
             shiftLegend: loadShiftLegend(),
             schedule: {
-                period: "รอบตารางกะ (ตัวอย่างวันที่ 1 - 8)",
+                period: "รอบการปฏิบัติงาน: วันที่ 1 - 8 (ใช้ได้ทุกเดือน)",
                 days: ["1", "2", "3", "4", "5", "6", "7", "8"],
                 dayNames: ["อ.", "พ.", "พฤ.", "ศ.", "ส.", "อา.", "จ.", "อ."],
                 employees: []
@@ -738,7 +754,8 @@
                 state.imageMimeType = file.type;
                 state.rotation = 0;
                 state.zoomed = false;
-                state.panEnabled = true;
+                state.panEnabled = false;
+                state.isDragging = false;
 
                 const img = document.getElementById("previewImg");
                 img.src = dataUrl;
@@ -760,40 +777,45 @@
             applyImageTransform();
         }
 
-        function toggleZoom() {
+        function toggleZoomAndHand() {
             state.zoomed = !state.zoomed;
-            if (state.zoomed) state.panEnabled = true;
+            state.panEnabled = state.zoomed;
+            if (!state.zoomed) state.isDragging = false;
             applyImageTransform();
             updatePanModeUI();
         }
 
-        function togglePanMode() {
-            state.panEnabled = !state.panEnabled;
-            if (state.panEnabled && !state.zoomed) {
-                state.zoomed = true;
-                applyImageTransform();
-            }
-            updatePanModeUI();
+        function toggleZoom() {
+            toggleZoomAndHand();
         }
 
         function updatePanModeUI() {
-            const btn = document.getElementById("panModeBtn");
+            const btn = document.getElementById("zoomHandBtn");
             const box = document.getElementById("imageScrollBox");
             const zoomIcon = document.getElementById("zoomIcon");
-            if (!btn || !box) return;
+            const handIcon = document.getElementById("handIcon");
+            const labelEl = document.getElementById("zoomHandLabel");
+            if (!box) return;
 
-            if (state.panEnabled) {
-                btn.className = "inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-rose-600 text-white border border-rose-600 text-xs font-semibold shadow-sm cursor-pointer";
-                box.style.cursor = state.isDragging ? "grabbing" : "grab";
-            } else {
-                btn.className = "inline-flex items-center gap-1 px-2 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-medium cursor-pointer";
-                box.style.cursor = "default";
+            const active = state.zoomed && state.panEnabled;
+            if (btn) {
+                btn.className = active
+                    ? "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-rose-600 text-white border border-rose-600 text-xs font-semibold shadow-sm cursor-pointer transition"
+                    : "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 text-xs font-semibold cursor-pointer transition";
             }
+            if (labelEl) {
+                labelEl.textContent = active ? "กำลังลากดู" : "ขยาย + ลาก";
+            }
+            box.style.cursor = active ? (state.isDragging ? "grabbing" : "grab") : "default";
 
             if (zoomIcon) {
                 zoomIcon.setAttribute("data-lucide", state.zoomed ? "zoom-out" : "zoom-in");
-                lucide.createIcons();
             }
+            if (handIcon) {
+                handIcon.setAttribute("data-lucide", "hand");
+                handIcon.className = active ? "w-3.5 h-3.5 text-white" : "w-3.5 h-3.5 text-rose-600";
+            }
+            lucide.createIcons();
         }
 
         function setupImagePanEvents() {
@@ -801,13 +823,13 @@
             if (!box) return;
 
             box.addEventListener("mousedown", (e) => {
-                if (!state.panEnabled) return;
+                if (!(state.zoomed && state.panEnabled)) return;
                 state.isDragging = true;
                 state.dragStartX = e.clientX;
                 state.dragStartY = e.clientY;
                 state.scrollStartLeft = box.scrollLeft;
                 state.scrollStartTop = box.scrollTop;
-                box.style.cursor = "grabbing";
+                updatePanModeUI();
             });
 
             window.addEventListener("mousemove", (e) => {
@@ -821,7 +843,7 @@
             window.addEventListener("mouseup", () => {
                 if (!state.isDragging) return;
                 state.isDragging = false;
-                box.style.cursor = state.panEnabled ? "grab" : "default";
+                updatePanModeUI();
             });
         }
 
@@ -879,19 +901,15 @@
             loadingEl.classList.remove("hidden");
 
             const legendText = state.shiftLegend
-                .map(s => `${s.shortCode}->${s.webtimeCode}(${s.timeRange || s.label})`)
+                .map(s => `${s.shortCode}->${s.webtimeCode}`)
                 .join(", ");
 
-            const systemPrompt = `คุณคือผู้เชี่ยวชาญการอ่านตารางกะการทำงาน (Shift Schedule OCR)
-อ่านเฉพาะรหัสพนักงาน ชื่อพนักงาน เลขวันที่ และรหัสกะจากรูปภาพ (ไม่ต้องอ่านหรือส่งข้อมูลแผนก)
-
-กฎสำคัญ:
-1. พนักงานแต่ละคนอาจมีแถวย่อย Change / Brake / OT ต่อท้าย ให้ดึงรหัสกะจากแถวหลักของคนนั้น และหากมีการขีดฆ่าแล้วเขียนรหัสใหม่ทับ ให้อ่านรหัสใหม่ที่ถูกต้อง
-2. คืนค่ากะของแต่ละคนใน "entries" เป็นรายการคู่ {"day": "21", "shift": "61"} ให้ครบทุกวันที่มีรหัสกะในแถวหลักของคนนั้น ห้ามปล่อย entries เป็นลิสต์ว่างเมื่อมีรหัสกะในภาพ
-3. แยก "empId" (รหัสพนักงาน 6 หลัก) ออกจากชื่อเสมอ ไม่ต้องรวมชื่อแผนก
-4. หากวันไหนมีรอยขีดฆ่า ลายมือทับซ้อน หรืออ่านไม่ชัวร์ ให้ใส่เลขวันนั้นลงใน "uncertainDays"
-5. ตารางรหัสกะอ้างอิง:
-${legendText}`;
+            const systemPrompt = `อ่านตารางกะรายวันให้แม่นยำ คืนเฉพาะข้อมูลที่จำเป็น ห้ามคืนค่ากะว่างถ้ามีตัวเลขหรือตัวอักษรในช่อง
+1. ดึงรหัสกะจากแถวหลักของแต่ละคน (ถ้ามีขีดฆ่าแล้วเขียนทับ ให้อ่านตัวใหม่)
+2. ใส่รายการคู่ {"day": "เลขวัน", "shift": "รหัสกะ"} ใน "entries" ให้ครบทุกวันที่มีข้อมูล
+3. แยก "empId" (รหัสพนักงาน) ออกจาก "name" เสมอ
+4. วันไหนขีดฆ่าหรืออ่านไม่ชัวร์ ให้ใส่เลขวันใน "uncertainDays"
+รหัสอ้างอิง: ${legendText}`;
 
             const responseSchema = {
                 type: "OBJECT",
@@ -1036,7 +1054,7 @@ ${legendText}`;
             if (!appendMode || state.schedule.employees.length === 0) {
                 state.schedule.days = [...incomingDays];
                 state.schedule.dayNames = [...incomingDayNames];
-                state.schedule.period = periodText || "ตารางกะที่สแกน";
+                state.schedule.period = periodText || "รอบการปฏิบัติงาน (ใช้ได้ทุกเดือน)";
                 state.schedule.employees = [];
             } else {
                 if (periodText && !state.schedule.period.includes(periodText)) {
@@ -1140,14 +1158,14 @@ ${legendText}`;
 
         function clearAllAccumulatedSchedule() {
             state.schedule.employees = [];
-            state.schedule.period = "รอบตารางกะใหม่ (สะสมรายชื่อ)";
+            state.schedule.period = "รอบการปฏิบัติงาน: สะสมรายชื่อใหม่";
             renderScheduleTable();
             showToast("ล้างตารางสะสมเรียบร้อยแล้ว", "info");
         }
 
         function loadDemoSchedule(silent = false) {
             state.schedule = {
-                period: "รอบตารางกะ (ตัวอย่างวันที่ 1 - 8)",
+                period: "รอบการปฏิบัติงาน: วันที่ 1 - 8 (ใช้ได้ทุกเดือน)",
                 days: ["1", "2", "3", "4", "5", "6", "7", "8"],
                 dayNames: ["อ.", "พ.", "พฤ.", "ศ.", "ส.", "อา.", "จ.", "อ."],
                 employees: [
@@ -1179,7 +1197,7 @@ ${legendText}`;
             const searchQuery = (document.getElementById("searchInput")?.value || "").trim().toLowerCase();
             const activeCutMode = getActiveDateCutMode();
 
-            periodLabel.textContent = `รอบตารางกะ: ${state.schedule.period}`;
+            periodLabel.textContent = `รอบการปฏิบัติงาน: ${state.schedule.period}`;
 
             let headHtml = `
                 <tr>
@@ -1196,7 +1214,7 @@ ${legendText}`;
                                onchange="updateDayHeader(${dIdx}, this.value)"
                                title="แก้ไขเลขวันที่ให้ตรงกับหัวตารางใน WebKa.aspx"
                                class="w-12 text-center text-xs font-bold bg-transparent hover:bg-white focus:bg-white border border-transparent focus:border-rose-500 rounded px-1">
-                        <div class="text-[10px] font-normal">${escapeHtml(dayName)} ${allowed ? '' : '(อยู่นอกช่วง)'}</div>
+                        <div class="text-[10px] font-normal">${escapeHtml(dayName)} ${allowed ? '' : '(ไม่รวม)'}</div>
                     </th>
                 `;
             });
@@ -1391,64 +1409,80 @@ ${legendText}`;
                 return { empId: e.empId.trim(), name: e.name.trim(), days: dayMap };
             });
 
-            const jsonPayload = JSON.stringify(employeesPayload, null, 2);
-            const scriptLines = [
-                "// Sukishi Webtime Auto-Fill Helper (WebKa.aspx)",
-                "// Period: " + state.schedule.period + " | Range Mode: " + effectiveCut,
-                "(function() {",
-                "    const schedules = " + jsonPayload + ";",
-                "    const matchBy = " + JSON.stringify(matchBy) + ";",
-                "    let mainTable = null;",
-                "    let dayColumnMap = {};",
-                "    for (const tbl of document.querySelectorAll('table')) {",
-                "        const tempMap = {};",
-                "        let count = 0;",
-                "        for (const tr of tbl.rows) {",
-                "            Array.from(tr.cells).forEach((cell, colIdx) => {",
-                "                const firstToken = (cell.innerText || '').trim().split(/\s+/)[0];",
-                "                if (/^([1-9]|[12][0-9]|3[01])$/.test(firstToken) && cell.querySelectorAll('input,select').length === 0) {",
-                "                    tempMap[firstToken] = colIdx;",
-                "                    count++;",
-                "                }",
-                "            });",
-                "            if (count >= 7) { mainTable = tbl; dayColumnMap = tempMap; break; }",
-                "        }",
-                "        if (mainTable) break;",
-                "    }",
-                "    if (!mainTable) { alert('ไม่พบตารางวันที่ในหน้า WebKa.aspx กรุณากด แสดงรายการกะงาน ก่อนรันสคริปต์'); return; }",
-                "    let matchedEmp = 0;",
-                "    let filledCells = 0;",
-                "    Array.from(mainTable.rows).forEach(tr => {",
-                "        const rowText = (tr.innerText || '').trim();",
-                "        const emp = schedules.find(s => {",
-                "            const key = (matchBy === 'empId' && s.empId) ? s.empId : (s.name || s.empId);",
-                "            return key && rowText.includes(String(key).trim());",
-                "        });",
-                "        if (!emp) return;",
-                "        const hasShiftInput = Array.from(tr.querySelectorAll("input[type='text'], input:not([type])")).some(el => !el.disabled && !el.readOnly && el.type !== 'hidden' && el.type !== 'checkbox');",
-                "        if (!hasShiftInput) return;",
-                "        matchedEmp++;",
-                "        Object.entries(emp.days).forEach(([dayStr, shiftCode]) => {",
-                "            if (!shiftCode) return;",
-                "            const colIdx = dayColumnMap[String(parseInt(dayStr, 10))];",
-                "            if (colIdx === undefined) return;",
-                "            const targetCell = tr.cells[colIdx];",
-                "            const inputEl = targetCell && targetCell.querySelector("input[type='text'], input:not([type])");",
-                "            if (inputEl && !inputEl.disabled && !inputEl.readOnly) {",
-                "                inputEl.value = String(shiftCode).trim();",
-                "                inputEl.style.backgroundColor = '#fef08a';",
-                "                inputEl.style.border = '2px solid #eab308';",
-                "                inputEl.dispatchEvent(new Event('input', { bubbles: true }));",
-                "                inputEl.dispatchEvent(new Event('change', { bubbles: true }));",
-                "                filledCells++;",
-                "            }",
-                "        });",
-                "    });",
-                "    alert('เติมข้อมูลลงหน้า WebKa.aspx เรียบร้อย\nจับคู่พนักงานได้: ' + matchedEmp + ' / ' + schedules.length + ' คน\nเติมช่องกะตามช่วงวันที่ที่กำหนด: ' + filledCells + ' ช่อง');",
-                "})();"
-            ];
+            const scriptCode = `// =========================================================================
+// Sukishi Webtime Auto-Fill Helper (WebKa.aspx - จับคู่ตามตำแหน่งคอลัมน์หัวตาราง)
+// รอบการปฏิบัติงาน: ${state.schedule.period} | ช่วงวันที่: ${effectiveCut}
+// =========================================================================
+(function() {
+    const schedules = ${JSON.stringify(employeesPayload, null, 2)};
+    const MATCH_BY = "${matchBy}";
 
-            document.getElementById("generatedScriptBox").value = scriptLines.join("\n");
+    let mainTable = null;
+    let dayColumnMap = {};
+
+    for (const tbl of document.querySelectorAll("table")) {
+        const tempMap = {};
+        let count = 0;
+        for (const tr of tbl.rows) {
+            Array.from(tr.cells).forEach((cell, colIdx) => {
+                const firstToken = (cell.innerText || "").trim().split(/\\s+/)[0];
+                if (/^([1-9]|[12][0-9]|3[01])$/.test(firstToken) && cell.querySelectorAll("input,select").length === 0) {
+                    tempMap[firstToken] = colIdx;
+                    count++;
+                }
+            });
+            if (count >= 7) {
+                mainTable = tbl;
+                dayColumnMap = tempMap;
+                break;
+            }
+        }
+        if (mainTable) break;
+    }
+
+    if (!mainTable) {
+        alert("❌ ไม่พบตารางวันที่ในหน้า WebKa.aspx กรุณากด 'แสดงรายการกะงาน' ก่อนรันสคริปต์");
+        return;
+    }
+
+    let matchedEmp = 0;
+    let filledCells = 0;
+
+    Array.from(mainTable.rows).forEach(tr => {
+        const rowText = (tr.innerText || "").trim();
+        const emp = schedules.find(s => {
+            const key = (MATCH_BY === "empId" && s.empId) ? s.empId : (s.name || s.empId);
+            return key && rowText.includes(String(key).trim());
+        });
+        if (!emp) return;
+
+        const hasShiftInput = Array.from(tr.querySelectorAll("input[type='text'], input:not([type])"))
+            .some(el => !el.disabled && !el.readOnly && el.type !== "hidden" && el.type !== "checkbox");
+        if (!hasShiftInput) return;
+
+        matchedEmp++;
+        Object.entries(emp.days).forEach(([dayStr, shiftCode]) => {
+            if (!shiftCode) return;
+            const colIdx = dayColumnMap[String(parseInt(dayStr, 10))];
+            if (colIdx === undefined) return;
+
+            const targetCell = tr.cells[colIdx];
+            const inputEl = targetCell && targetCell.querySelector("input[type='text'], input:not([type])");
+            if (inputEl && !inputEl.disabled && !inputEl.readOnly) {
+                inputEl.value = String(shiftCode).trim();
+                inputEl.style.backgroundColor = "#fef08a";
+                inputEl.style.border = "2px solid #eab308";
+                inputEl.dispatchEvent(new Event("input", { bubbles: true }));
+                inputEl.dispatchEvent(new Event("change", { bubbles: true }));
+                filledCells++;
+            }
+        });
+    });
+
+    alert("✅ เติมข้อมูลลงหน้า WebKa.aspx เรียบร้อย!\\n• จับคู่พนักงานในหน้านี้ได้: " + matchedEmp + " / " + schedules.length + " คน\\n• เติมช่องกะตามช่วงวันที่ที่กำหนด: " + filledCells + " ช่อง (ไฮไลต์สีเหลือง)\\n\\n*หากมีพนักงานอยู่หน้าถัดไป (2, 3...) ให้เปลี่ยนหน้าแล้ววางสคริปต์เดิมซ้ำได้เลย");
+})();`;
+
+            document.getElementById("generatedScriptBox").value = scriptCode;
         }
 
         function copyGeneratedScript() {
