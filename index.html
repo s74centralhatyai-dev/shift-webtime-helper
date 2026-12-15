@@ -3,158 +3,133 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ระบบสแกนตารางกะ & เตรียมข้อมูลคีย์ลง Webtime (WebKa.aspx)</title>
+    <title>Sukishi Shift OCR &amp; Webtime Bridge</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Sarabun', 'Inter', 'sans-serif'],
-                        mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
-                    }
-                }
-            }
-        }
-    </script>
     <style>
-        body { background-color: #f8fafc; color: #0f172a; }
-        ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: #f1f5f9; }
-        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-        .shift-cell-input:focus { outline: none; box-shadow: 0 0 0 2px #e11d48; }
+        .sticky-col-1 {
+            position: sticky;
+            left: 0;
+            z-index: 20;
+            min-width: 112px;
+            width: 112px;
+            background-color: #ffffff;
+            box-shadow: 2px 0 4px -2px rgba(15, 23, 42, 0.12);
+        }
+        .sticky-col-2 {
+            position: sticky;
+            left: 112px;
+            z-index: 20;
+            min-width: 185px;
+            width: 185px;
+            background-color: #ffffff;
+            box-shadow: 2px 0 4px -2px rgba(15, 23, 42, 0.12);
+        }
+        .sticky-col-3 {
+            position: sticky;
+            left: 297px;
+            z-index: 20;
+            min-width: 120px;
+            width: 120px;
+            background-color: #ffffff;
+            box-shadow: 2px 0 6px -2px rgba(15, 23, 42, 0.18);
+        }
+        thead .sticky-col-1,
+        thead .sticky-col-2,
+        thead .sticky-col-3 {
+            z-index: 30;
+            background-color: #f1f5f9;
+        }
+        tbody tr:hover .sticky-col-1,
+        tbody tr:hover .sticky-col-2,
+        tbody tr:hover .sticky-col-3 {
+            background-color: #f8fafc;
+        }
         .uncertain-cell {
-            background-image: repeating-linear-gradient(45deg, #fef2f2, #fef2f2 6px, #fee2e2 6px, #fee2e2 12px);
-            border: 1.5px dashed #ef4444 !important;
+            border: 2px dashed #ef4444 !important;
+            background-color: #fef2f2 !important;
+        }
+        .shift-cell-input:focus {
+            outline: 2px solid #e11d48;
+            background-color: #ffffff;
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col">
-
-    <!-- Top Navigation Header -->
-    <header class="bg-gradient-to-r from-rose-700 via-red-700 to-rose-800 text-white shadow-md sticky top-0 z-30">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+    <!-- Top Header -->
+    <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
             <div class="flex items-center gap-3">
-                <div class="bg-white/15 p-2.5 rounded-xl backdrop-blur-sm border border-white/20">
-                    <i data-lucide="calendar-check-2" class="w-6 h-6 text-amber-300"></i>
+                <div class="w-9 h-9 rounded-lg bg-rose-600 flex items-center justify-center font-extrabold text-sm shadow">
+                    SK
                 </div>
                 <div>
-                    <div class="flex items-center gap-2">
-                        <h1 class="text-lg sm:text-xl font-bold tracking-tight">ระบบสแกนตารางกะ & เตรียมข้อมูลคีย์ลง Webtime</h1>
-                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-400/20 text-amber-200 border border-amber-300/30">
-                            169 Shift Codes Loaded
-                        </span>
-                    </div>
-                    <p class="text-xs text-rose-100 opacity-90">สแกนสะสมหลายรูป &rarr; จับคู่กะตามเลขวันตรงๆ &rarr; กรองช่วงวันตามเดือน &rarr; Auto-Fill ลง WebKa.aspx</p>
+                    <h1 class="font-bold text-sm sm:text-base tracking-tight">ระบบอ่านตารางกะ &amp; ส่งเข้า WebKa.aspx</h1>
+                    <p class="text-[11px] text-slate-400">สแกนรูปตารางกะรายวัน • แปลงรหัส Webtime อัตโนมัติ • ล็อกคอลัมน์หลัก</p>
                 </div>
             </div>
 
-            <div class="flex items-center gap-2.5">
-                <a href="https://webtime.sukishigroup.com/Webtimet/work/WebKa.aspx" target="_blank" rel="noopener noreferrer"
-                   class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium bg-white/10 hover:bg-white/20 text-white border border-white/25 transition">
-                    <i data-lucide="external-link" class="w-4 h-4"></i>
-                    <span>เปิดหน้า WebKa.aspx</span>
-                </a>
-                <button onclick="openBridgeModal()"
-                        class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-bold bg-amber-400 hover:bg-amber-300 text-slate-900 shadow-sm transition cursor-pointer">
-                    <i data-lucide="zap" class="w-4 h-4 fill-slate-900"></i>
-                    <span>ส่งข้อมูลเข้า Webtime</span>
+            <div class="flex flex-wrap items-center gap-2">
+                <div class="flex items-center gap-1.5 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1">
+                    <span id="apiKeyStatusBadge" class="text-[11px] font-medium px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-800 shrink-0">ยังไม่ใส่คีย์</span>
+                    <input type="password" id="apiKeyInput" placeholder="Gemini API Key"
+                           class="bg-transparent text-xs text-white placeholder-slate-400 w-32 sm:w-44 focus:outline-none">
+                    <button type="button" onclick="toggleApiKeyVisibility()" title="แสดง/ซ่อนคีย์" class="text-slate-400 hover:text-white p-0.5 cursor-pointer">
+                        <i data-lucide="eye" id="apiKeyEyeIcon" class="w-3.5 h-3.5"></i>
+                    </button>
+                    <button type="button" onclick="saveApiKeyToLocal()" class="text-[11px] font-bold bg-rose-600 hover:bg-rose-700 text-white px-2 py-0.5 rounded cursor-pointer">
+                        บันทึก
+                    </button>
+                </div>
+
+                <button type="button" onclick="loadDemoSchedule(false)" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 cursor-pointer">
+                    ข้อมูลตัวอย่าง
+                </button>
+                <button type="button" onclick="clearAllAccumulatedSchedule()" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-rose-300 text-xs font-medium border border-slate-700 cursor-pointer">
+                    ล้างตาราง
+                </button>
+                <button type="button" onclick="openBridgeModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-bold shadow-sm cursor-pointer">
+                    <i data-lucide="zap" class="w-3.5 h-3.5"></i>
+                    <span>สร้างสคริปต์ WebKa.aspx</span>
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- API Key Security & Configuration Bar -->
-    <div class="bg-slate-900 text-slate-200 border-b border-slate-800">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3">
-            <div class="flex items-center gap-2 text-xs">
-                <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                    <i data-lucide="key-round" class="w-3 h-3"></i>
-                </span>
-                <span class="font-semibold text-white">Gemini API Key:</span>
-                <span class="text-slate-400 hidden md:inline">(รองรับทั้งคีย์ AQ. และ AIza — บันทึกเฉพาะในเบราว์เซอร์ของคุณ)</span>
-            </div>
-            <div class="flex items-center gap-2 flex-1 sm:flex-initial max-w-md w-full">
-                <div class="relative flex-1">
-                    <input type="password" id="apiKeyInput" placeholder="วาง API Key ที่นี่ (เช่น AQ.Ab8R... หรือ AIza...)"
-                           class="w-full bg-slate-800 border border-slate-700 rounded-lg pl-3 pr-8 py-1.5 text-xs font-mono text-amber-200 placeholder-slate-500 focus:outline-none focus:border-amber-400">
-                    <button type="button" onclick="toggleApiKeyVisibility()" title="แสดง/ซ่อนคีย์"
-                            class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white cursor-pointer">
-                        <i data-lucide="eye" id="apiKeyEyeIcon" class="w-3.5 h-3.5"></i>
-                    </button>
-                </div>
-                <button type="button" onclick="saveApiKeyToLocal()"
-                        class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white transition cursor-pointer shrink-0">
-                    บันทึกคีย์
-                </button>
-                <span id="apiKeyStatusBadge" class="text-[11px] font-medium px-2 py-1 rounded bg-slate-800 text-slate-400 shrink-0">
-                    ยังไม่ใส่คีย์
-                </span>
-            </div>
-        </div>
-    </div>
-
-    <!-- Main Workspace -->
-    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
-
-        <!-- Step Banner -->
-        <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-wrap items-center justify-between gap-4">
-            <div class="flex items-center gap-3">
-                <div class="w-9 h-9 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center font-bold text-sm border border-rose-100">
-                    <i data-lucide="info" class="w-5 h-5"></i>
-                </div>
-                <div class="text-xs sm:text-sm text-slate-600">
-                    <span class="font-semibold text-slate-900">กฎช่วงวันที่:</span>
-                    หัวเดือน <strong>ธ.ค.</strong> ลงเฉพาะวันที่ <strong>1–20</strong> &bull; หัวเดือน <strong>พ.ย.</strong> ลงเฉพาะวันที่ <strong>21–30</strong> &bull; โหลดรหัสกะครบ <strong>169 รายการ</strong> จากไฟล์ <code class="bg-slate-100 px-1 rounded">กะงาน.xlsx</code> แล้ว
-                </div>
-            </div>
-            <div class="flex items-center gap-3">
-                <button onclick="clearAllAccumulatedSchedule()" class="text-xs font-bold text-red-600 hover:text-red-700 bg-red-50 hover:bg-red-100 px-3 py-1.5 rounded-lg border border-red-200 cursor-pointer">
-                    ล้างตารางสะสม
-                </button>
-                <button onclick="loadDemoSchedule()" class="text-xs font-medium text-slate-600 hover:text-slate-900 underline underline-offset-2 cursor-pointer">
-                    โหลดข้อมูลตัวอย่าง
-                </button>
-            </div>
-        </div>
-
-        <!-- Top Grid: Image Uploader & Shift Code Dictionary -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-            <!-- Left Column: Image Upload & Preview (7 cols) -->
+    <!-- Main Content -->
+    <main class="max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-5 space-y-5 flex-1">
+        <!-- Top Grid: Image Upload (7 cols) + Shift Legend (5 cols) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Left Column: Image Upload & Scan -->
             <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
                 <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
                     <div class="flex items-center gap-2">
                         <span class="w-6 h-6 rounded-full bg-rose-600 text-white text-xs font-bold flex items-center justify-center">1</span>
-                        <h2 class="font-bold text-slate-800 text-sm sm:text-base">อัปโหลดรูปภาพตารางกะ (สะสมได้หลายภาพ)</h2>
+                        <h2 class="font-bold text-slate-800 text-sm sm:text-base">อัปโหลด / ถ่ายภาพตารางกะ</h2>
                     </div>
-                    <div id="imageControls" class="hidden flex items-center gap-1.5">
-                        <button onclick="rotateImage(-90)" title="หมุนซ้าย 90°" class="p-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-200/70 rounded-lg transition cursor-pointer">
-                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+
+                    <div id="imageControls" class="hidden items-center gap-1.5">
+                        <button type="button" onclick="rotateImage(-90)" title="หมุนซ้าย 90°" class="p-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 cursor-pointer">
+                            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
                         </button>
-                        <button onclick="rotateImage(90)" title="หมุนขวา 90°" class="p-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-200/70 rounded-lg transition cursor-pointer">
-                            <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+                        <button type="button" onclick="rotateImage(90)" title="หมุนขวา 90°" class="p-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 cursor-pointer">
+                            <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
                         </button>
-                        <button onclick="toggleZoom()" title="ซูมเข้า/ออก" class="p-1.5 text-slate-600 hover:text-slate-900 hover:bg-slate-200/70 rounded-lg transition cursor-pointer">
-                            <i data-lucide="zoom-in" class="w-4 h-4"></i>
+                        <button type="button" onclick="toggleZoom()" title="ขยาย/ย่อ" class="p-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 cursor-pointer">
+                            <i data-lucide="zoom-in" class="w-3.5 h-3.5"></i>
                         </button>
-                        <button onclick="clearImage()" title="ลบรูปภาพ" class="p-1.5 text-red-600 hover:bg-red-50 rounded-lg transition cursor-pointer">
-                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        <button type="button" onclick="clearImage()" title="ลบรูปภาพ" class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 cursor-pointer">
+                            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                         </button>
                     </div>
                 </div>
 
                 <div class="p-5 flex-1 flex flex-col justify-center">
-                    <div id="dropZone"
-                         onclick="document.getElementById('fileInput').click()"
-                         class="border-2 border-dashed border-slate-300 hover:border-rose-500 hover:bg-rose-50/30 rounded-xl p-8 text-center cursor-pointer transition flex flex-col items-center justify-center min-h-[260px]">
-                        <input type="file" id="fileInput" accept="image/*" capture="environment" class="hidden" onchange="handleFileSelect(event)">
-                        <div class="w-14 h-14 rounded-full bg-rose-50 text-rose-600 flex items-center justify-center mb-3 border border-rose-100">
+                    <input type="file" id="fileInput" accept="image/*" capture="environment" onchange="handleFileSelect(event)" class="hidden">
+
+                    <div id="dropZone" onclick="document.getElementById('fileInput').click()"
+                         class="border-2 border-dashed border-slate-300 hover:border-rose-400 rounded-xl p-8 text-center flex flex-col items-center justify-center cursor-pointer transition bg-slate-50/50">
+                        <div class="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mb-3 border border-rose-100">
                             <i data-lucide="camera" class="w-7 h-7"></i>
                         </div>
                         <p class="text-sm sm:text-base font-bold text-slate-800">คลิกเพื่อถ่ายภาพ หรือลากไฟล์ตารางกะมาวางที่นี่</p>
@@ -175,7 +150,7 @@
                                 <i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i>
                                 <span>สแกนแล้วจะจับคู่กะรายวันและสะสมเข้าตารางด้านล่างให้อัตโนมัติ</span>
                             </div>
-                            <button id="scanBtn" onclick="analyzeScheduleImage()"
+                            <button id="scanBtn" type="button" onclick="analyzeScheduleImage()"
                                     class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-sm transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
                                 <i data-lucide="scan-line" class="w-4 h-4"></i>
                                 <span>ให้ AI อ่านและสะสมเข้าตาราง</span>
@@ -203,10 +178,10 @@
                     <div class="flex items-center gap-2">
                         <input type="text" id="legendSearchInput" oninput="renderShiftLegend()" placeholder="ค้นหารหัส/เวลา..."
                                class="text-xs border border-slate-300 rounded-md px-2 py-1 w-28 bg-white focus:outline-none focus:border-rose-500">
-                        <button onclick="resetShiftLegendDefault()" title="คืนค่าเริ่มต้น 169 กะ" class="text-xs text-slate-500 hover:text-slate-800 font-medium inline-flex items-center gap-1 cursor-pointer">
+                        <button type="button" onclick="resetShiftLegendDefault()" title="คืนค่าเริ่มต้น 169 กะ" class="text-xs text-slate-500 hover:text-slate-800 font-medium inline-flex items-center gap-1 cursor-pointer">
                             <i data-lucide="rotate-ccw" class="w-3 h-3"></i> รีเซ็ต
                         </button>
-                        <button onclick="addShiftCodeRule()" class="text-xs text-rose-600 hover:text-rose-700 font-bold inline-flex items-center gap-1 bg-rose-50 px-2 py-1 rounded-md border border-rose-200 cursor-pointer shrink-0">
+                        <button type="button" onclick="addShiftCodeRule()" class="text-xs text-rose-600 hover:text-rose-700 font-bold inline-flex items-center gap-1 bg-rose-50 px-2 py-1 rounded-md border border-rose-200 cursor-pointer shrink-0">
                             <i data-lucide="plus" class="w-3.5 h-3.5"></i> เพิ่ม
                         </button>
                     </div>
@@ -290,22 +265,22 @@
                         <option value="ALL">แสดง/ลงทุกวัน (1 - 31)</option>
                     </select>
 
-                    <button onclick="convertAllShortCodesInTable()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition cursor-pointer">
+                    <button type="button" onclick="convertAllShortCodesInTable()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition cursor-pointer">
                         <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
                         <span>แปลงรหัสย่อทั้งหมด &rarr; Webtime</span>
                     </button>
                 </div>
 
                 <div class="flex flex-wrap items-center gap-2">
-                    <button onclick="addEmployeeRow()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 transition cursor-pointer">
+                    <button type="button" onclick="addEmployeeRow()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 transition cursor-pointer">
                         <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
                         <span>เพิ่มพนักงาน</span>
                     </button>
-                    <button onclick="addDayColumn()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 transition cursor-pointer">
+                    <button type="button" onclick="addDayColumn()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 transition cursor-pointer">
                         <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
                         <span>เพิ่มวัน</span>
                     </button>
-                    <button onclick="exportToCSV()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition cursor-pointer">
+                    <button type="button" onclick="exportToCSV()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition cursor-pointer">
                         <i data-lucide="download" class="w-3.5 h-3.5"></i>
                         <span>Export CSV</span>
                     </button>
@@ -337,21 +312,21 @@
             <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
                     <div class="p-2 bg-amber-400 text-slate-900 rounded-lg">
-                        <i data-lucide="zap" class="w-5 h-5 fill-slate-900"></i>
+                        <i data-lucide="zap" class="w-5 h-5"></i>
                     </div>
                     <div>
                         <h3 class="font-bold text-base sm:text-lg">ตัวช่วยคีย์ข้อมูลสะสมเข้า WebKa.aspx</h3>
                         <p class="text-xs text-slate-300">ส่งรายชื่อทั้งหมดที่สะสมไว้และกรองช่วงวันที่ตามหัวเดือนให้อัตโนมัติ</p>
                     </div>
                 </div>
-                <button onclick="closeBridgeModal()" class="text-slate-400 hover:text-white p-1 rounded-lg transition cursor-pointer">
+                <button type="button" onclick="closeBridgeModal()" class="text-slate-400 hover:text-white p-1 rounded-lg transition cursor-pointer">
                     <i data-lucide="x" class="w-6 h-6"></i>
                 </button>
             </div>
 
             <div class="p-6 overflow-y-auto space-y-5 text-sm">
                 <ol class="list-decimal list-inside space-y-2 text-xs sm:text-sm text-slate-700 bg-slate-50 p-4 rounded-xl border border-slate-200">
-                    <li>เปิดหน้า <a href="https://webtime.sukishigroup.com/Webtimet/work/WebKa.aspx" target="_blank" class="text-rose-600 font-semibold underline">WebKa.aspx (บันทึกกะงาน)</a> เลือกเดือน/ปี และกด <strong>แสดงรายการกะงาน</strong></li>
+                    <li>เปิดหน้า <a href="https://webtime.sukishigroup.com/Webtimet/work/WebKa.aspx" target="_blank" rel="noopener noreferrer" class="text-rose-600 font-semibold underline">WebKa.aspx (บันทึกกะงาน)</a> เลือกเดือน/ปี และกด <strong>แสดงรายการกะงาน</strong></li>
                     <li>กดปุ่ม <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono text-xs">F12</kbd> เปิดแท็บ <strong>Console</strong> (พิมพ์ <code class="bg-amber-100 text-amber-900 px-1.5 py-0.5 rounded font-mono font-bold">allow pasting</code> แล้วกด Enter หากยังไม่ได้เปิดรับการวาง)</li>
                     <li>กดปุ่ม <strong>"คัดลอกสคริปต์"</strong> ด้านล่าง นำไปวาง (<kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono text-xs">Ctrl + V</kbd>) แล้วกด <kbd class="px-1.5 py-0.5 bg-white border border-slate-300 rounded font-mono text-xs">Enter</kbd></li>
                     <li>สคริปต์จะจับคู่ <strong>รหัสพนักงาน</strong> และ <strong>เลขวันที่ตามหัวตาราง</strong> เฉพาะวันที่อยู่ในช่วงที่เลือก และไฮไลต์สีเหลืองก่อนกด <strong>บันทึกกะงาน</strong></li>
@@ -386,7 +361,7 @@
                 <div class="space-y-2">
                     <div class="flex items-center justify-between">
                         <span class="text-xs font-bold text-slate-700">โค้ด JavaScript สำหรับวางใน Console ของหน้า WebKa.aspx:</span>
-                        <button onclick="copyGeneratedScript()" id="copyScriptBtn"
+                        <button type="button" onclick="copyGeneratedScript()" id="copyScriptBtn"
                                 class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition cursor-pointer">
                             <i data-lucide="copy" class="w-3.5 h-3.5"></i>
                             <span>คัดลอกสคริปต์</span>
@@ -399,7 +374,7 @@
 
             <div class="px-6 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between">
                 <span class="text-xs text-slate-500">ตรวจสอบความถูกต้องก่อนกดปุ่ม <strong>บันทึกกะงาน</strong> ในหน้า WebKa.aspx</span>
-                <button onclick="closeBridgeModal()" class="px-4 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition cursor-pointer">
+                <button type="button" onclick="closeBridgeModal()" class="px-4 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition cursor-pointer">
                     ปิดหน้าต่าง
                 </button>
             </div>
@@ -415,10 +390,9 @@
     </div>
 
     <script>
-        const GEMINI_MODEL = "gemini-3.5-flash-lite";
+        const GEMINI_MODEL = "gemini-2.5-flash";
         const STORAGE_KEY_API = "sukishi_gemini_api_key_v1";
         const STORAGE_KEY_LEGEND = "sukishi_webtime_shift_legend_v3";
-        const TARGET_WEBTIME_URL = "https://webtime.sukishigroup.com/Webtimet/work/WebKa.aspx";
 
         const DEFAULT_SHIFT_LEGEND = [
             {"shortCode":"4001","webtimeCode":"4001","timeRange":"08:00-12:00","label":"เข้า-ออก 08:00-12:00","category":"morning","aliases":["4001"]},
@@ -638,10 +612,10 @@
             if (!badge) return;
             if (!key) {
                 badge.textContent = "ยังไม่ใส่คีย์";
-                badge.className = "text-[11px] font-medium px-2 py-1 rounded bg-rose-950 text-rose-300 border border-rose-800 shrink-0";
+                badge.className = "text-[11px] font-medium px-2 py-0.5 rounded bg-rose-950 text-rose-300 border border-rose-800 shrink-0";
             } else {
-                badge.textContent = key.startsWith("AQ.") ? "พร้อมใช้ (AQ Header)" : "พร้อมใช้";
-                badge.className = "text-[11px] font-medium px-2 py-1 rounded bg-emerald-950 text-emerald-300 border border-emerald-800 shrink-0";
+                badge.textContent = "พร้อมใช้";
+                badge.className = "text-[11px] font-medium px-2 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800 shrink-0";
             }
         }
 
@@ -701,7 +675,7 @@
                             <option value="off" ${item.category === 'off' ? 'selected' : ''}>หยุด</option>
                             <option value="leave" ${item.category === 'leave' ? 'selected' : ''}>ลา</option>
                         </select>
-                        <button onclick="removeShiftCodeRule(${idx})" class="text-slate-400 hover:text-red-600 p-0.5 cursor-pointer shrink-0">
+                        <button type="button" onclick="removeShiftCodeRule(${idx})" class="text-slate-400 hover:text-red-600 p-0.5 cursor-pointer shrink-0">
                             <i data-lucide="x" class="w-3.5 h-3.5"></i>
                         </button>
                     </div>
@@ -902,8 +876,7 @@ ${legendText}`;
                 generationConfig: {
                     responseMimeType: "application/json",
                     responseSchema,
-                    temperature: 0,
-                    mediaResolution: "MEDIA_RESOLUTION_HIGH"
+                    temperature: 0
                 }
             };
 
@@ -1156,9 +1129,9 @@ ${legendText}`;
 
             let headHtml = `
                 <tr>
-                    <th class="py-3 px-3 font-bold text-slate-700 w-24 border-r border-slate-200">รหัส พนง.</th>
-                    <th class="py-3 px-3 font-bold text-slate-700 min-w-[160px] border-r border-slate-200">ชื่อ-นามสกุล</th>
-                    <th class="py-3 px-3 font-bold text-slate-700 w-28 border-r border-slate-200">แผนก</th>
+                    <th class="py-3 px-3 font-bold text-slate-700 border-r border-slate-200 sticky-col-1">รหัส พนง.</th>
+                    <th class="py-3 px-3 font-bold text-slate-700 border-r border-slate-200 sticky-col-2">ชื่อ-นามสกุล</th>
+                    <th class="py-3 px-3 font-bold text-slate-700 border-r border-slate-200 sticky-col-3">แผนก</th>
             `;
 
             state.schedule.days.forEach((day, dIdx) => {
@@ -1202,21 +1175,21 @@ ${legendText}`;
                 tr.className = "hover:bg-slate-50/90 transition";
 
                 let rowHtml = `
-                    <td class="p-1.5 border-r border-slate-200">
+                    <td class="p-1.5 border-r border-slate-200 sticky-col-1">
                         <input type="text" value="${escapeHtml(emp.empId)}"
                                onchange="updateEmployeeField(${empIdx}, 'empId', this.value)"
                                placeholder="รหัส 6 หลัก"
                                class="w-full px-2 py-1 text-xs font-mono font-bold text-rose-700 border border-transparent hover:border-slate-300 focus:border-rose-500 rounded bg-transparent focus:bg-white">
                     </td>
-                    <td class="p-1.5 border-r border-slate-200">
+                    <td class="p-1.5 border-r border-slate-200 sticky-col-2">
                         <input type="text" value="${escapeHtml(emp.name)}"
                                onchange="updateEmployeeField(${empIdx}, 'name', this.value)"
                                class="w-full px-2 py-1 text-xs sm:text-sm font-medium text-slate-900 border border-transparent hover:border-slate-300 focus:border-rose-500 rounded bg-transparent focus:bg-white">
                     </td>
-                    <td class="p-1.5 border-r border-slate-200">
+                    <td class="p-1.5 border-r border-slate-200 sticky-col-3">
                         <input type="text" value="${escapeHtml(emp.dept)}"
                                onchange="updateEmployeeField(${empIdx}, 'dept', this.value)"
-                               class="w-full px-2 py-1 text-xs text-slate-600 border border-transparent hover:border-slate-300 focus:border-rose-500 rounded bg-transparent focus:bg-white">
+                               class="w-full px-2 py-1 text-xs text-slate-700 border border-transparent hover:border-slate-300 focus:border-rose-500 rounded bg-transparent focus:bg-white">
                     </td>
                 `;
 
@@ -1247,7 +1220,7 @@ ${legendText}`;
 
                 rowHtml += `
                     <td class="p-1.5 text-center">
-                        <button onclick="removeEmployeeRow(${empIdx})" class="text-slate-400 hover:text-red-600 p-1 rounded transition cursor-pointer">
+                        <button type="button" onclick="removeEmployeeRow(${empIdx})" class="text-slate-400 hover:text-red-600 p-1 rounded transition cursor-pointer">
                             <i data-lucide="trash-2" class="w-4 h-4"></i>
                         </button>
                     </td>
