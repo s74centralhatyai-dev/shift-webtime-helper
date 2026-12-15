@@ -47,7 +47,7 @@
                     <div class="flex items-center gap-2">
                         <h1 class="text-lg sm:text-xl font-bold tracking-tight">ระบบสแกนตารางกะ & เตรียมข้อมูลคีย์ลง Webtime</h1>
                         <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-amber-400/20 text-amber-200 border border-amber-300/30">
-                            WebKa.aspx Day-Map OCR
+                            169 Shift Codes Loaded
                         </span>
                     </div>
                     <p class="text-xs text-rose-100 opacity-90">สแกนสะสมหลายรูป &rarr; จับคู่กะตามเลขวันตรงๆ &rarr; กรองช่วงวันตามเดือน &rarr; Auto-Fill ลง WebKa.aspx</p>
@@ -110,7 +110,7 @@
                 </div>
                 <div class="text-xs sm:text-sm text-slate-600">
                     <span class="font-semibold text-slate-900">กฎช่วงวันที่:</span>
-                    หัวเดือน <strong>ธ.ค.</strong> ลงเฉพาะวันที่ <strong>1–20</strong> &bull; หัวเดือน <strong>พ.ย.</strong> ลงเฉพาะวันที่ <strong>21–30</strong> &bull; สแกนหลายรูปได้ต่อเนื่อง ระบบจะสะสมรายชื่อให้จนกว่าจะกด <strong>ล้างตารางสะสม</strong>
+                    หัวเดือน <strong>ธ.ค.</strong> ลงเฉพาะวันที่ <strong>1–20</strong> &bull; หัวเดือน <strong>พ.ย.</strong> ลงเฉพาะวันที่ <strong>21–30</strong> &bull; โหลดรหัสกะครบ <strong>169 รายการ</strong> จากไฟล์ <code class="bg-slate-100 px-1 rounded">กะงาน.xlsx</code> แล้ว
                 </div>
             </div>
             <div class="flex items-center gap-3">
@@ -198,21 +198,23 @@
                 <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
                     <div class="flex items-center gap-2">
                         <i data-lucide="sliders-horizontal" class="w-4 h-4 text-rose-600"></i>
-                        <h2 class="font-bold text-slate-800 text-sm sm:text-base">ตั้งค่ารหัสกะ (รหัสย่อ &rarr; Webtime)</h2>
+                        <h2 class="font-bold text-slate-800 text-sm sm:text-base">ตั้งค่ารหัสกะ (<span id="legendCountLabel">169</span> รหัส)</h2>
                     </div>
                     <div class="flex items-center gap-2">
-                        <button onclick="resetShiftLegendDefault()" title="คืนค่าเริ่มต้น" class="text-xs text-slate-500 hover:text-slate-800 font-medium inline-flex items-center gap-1 cursor-pointer">
+                        <input type="text" id="legendSearchInput" oninput="renderShiftLegend()" placeholder="ค้นหารหัส/เวลา..."
+                               class="text-xs border border-slate-300 rounded-md px-2 py-1 w-28 bg-white focus:outline-none focus:border-rose-500">
+                        <button onclick="resetShiftLegendDefault()" title="คืนค่าเริ่มต้น 169 กะ" class="text-xs text-slate-500 hover:text-slate-800 font-medium inline-flex items-center gap-1 cursor-pointer">
                             <i data-lucide="rotate-ccw" class="w-3 h-3"></i> รีเซ็ต
                         </button>
-                        <button onclick="addShiftCodeRule()" class="text-xs text-rose-600 hover:text-rose-700 font-bold inline-flex items-center gap-1 bg-rose-50 px-2 py-1 rounded-md border border-rose-200 cursor-pointer">
-                            <i data-lucide="plus" class="w-3.5 h-3.5"></i> เพิ่มรหัสกะ
+                        <button onclick="addShiftCodeRule()" class="text-xs text-rose-600 hover:text-rose-700 font-bold inline-flex items-center gap-1 bg-rose-50 px-2 py-1 rounded-md border border-rose-200 cursor-pointer shrink-0">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i> เพิ่ม
                         </button>
                     </div>
                 </div>
 
                 <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
                     <div>
-                        <p class="text-xs text-slate-500 mb-2">จับคู่ <strong>รหัสย่อที่เขียน</strong> กับ <strong>รหัส 4 หลักใน Webtime</strong> (บันทึกอัตโนมัติในเครื่องนี้)</p>
+                        <p class="text-xs text-slate-500 mb-2">จับคู่ <strong>รหัสย่อ / รหัส 2 ตัว</strong> กับ <strong>รหัสกะงานใน Webtime</strong> (บันทึกอัตโนมัติในเครื่องนี้)</p>
                         <div class="grid grid-cols-12 gap-1.5 px-2 pb-1 text-[11px] font-bold text-slate-500 border-b border-slate-100">
                             <div class="col-span-3">รหัสย่อ</div>
                             <div class="col-span-3">Webtime</div>
@@ -228,7 +230,7 @@
                             <span>คำแนะนำ:</span>
                         </div>
                         <p class="text-amber-800 leading-relaxed">
-                            หากมีรหัสเช่น <code class="bg-white px-1 rounded border border-amber-300 font-mono font-bold">61</code> สามารถเพิ่มแถวใหม่ทางขวาเพื่อกำหนดรหัส Webtime 4 หลักที่ต้องการได้เลย และช่องที่มีเส้นประสีแดงคือช่องที่ควรตรวจสอบก่อนส่งเข้า WebKa.aspx
+                            โหลดรหัสกะ 2 หลักและ 4 หลักรวมทั้งรหัสวันหยุด/การลาจากไฟล์ <code class="bg-white px-1 rounded border border-amber-300 font-mono font-bold">กะงาน.xlsx</code> ครบทั้ง 169 รายการแล้ว สามารถพิมพ์ค้นหารหัสหรือเวลาในช่องด้านบนเพื่อตรวจสอบ/แก้ไขได้ทันที
                         </p>
                     </div>
                 </div>
@@ -290,7 +292,7 @@
 
                     <button onclick="convertAllShortCodesInTable()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition cursor-pointer">
                         <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-                        <span>แปลงรหัสย่อทั้งหมด &rarr; 4 หลัก</span>
+                        <span>แปลงรหัสย่อทั้งหมด &rarr; Webtime</span>
                     </button>
                 </div>
 
@@ -373,10 +375,10 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">รหัสวันหยุด (OFF)</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">รหัสวันหยุด (H / OFF)</label>
                         <select id="offHandlingSelect" onchange="generateWebtimeScript()" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
-                            <option value="keepCode">ใส่ตามตาราง (OFF / AL / SL)</option>
-                            <option value="skipOff">ข้าม OFF (แก้เฉพาะวันทำงาน)</option>
+                            <option value="keepCode">ใส่ตามตาราง (H / V / S / L)</option>
+                            <option value="skipOff">ข้ามวันหยุด H (แก้เฉพาะวันทำงาน)</option>
                         </select>
                     </div>
                 </div>
@@ -415,18 +417,179 @@
     <script>
         const GEMINI_MODEL = "gemini-3.5-flash-lite";
         const STORAGE_KEY_API = "sukishi_gemini_api_key_v1";
-        const STORAGE_KEY_LEGEND = "sukishi_webtime_shift_legend_v2";
+        const STORAGE_KEY_LEGEND = "sukishi_webtime_shift_legend_v3";
         const TARGET_WEBTIME_URL = "https://webtime.sukishigroup.com/Webtimet/work/WebKa.aspx";
 
         const DEFAULT_SHIFT_LEGEND = [
-            { shortCode: "81", webtimeCode: "8107", timeRange: "08:00-17:00", label: "เข้างาน 08:00 เลิก 17:00", category: "morning", aliases: ["81", "8107"] },
-            { shortCode: "82", webtimeCode: "8207", timeRange: "08:00-18:00", label: "เข้างาน 08:00 เลิก 18:00", category: "morning", aliases: ["82", "8207"] },
-            { shortCode: "91", webtimeCode: "8109", timeRange: "09:00-18:00", label: "เข้างาน 09:00 เลิก 18:00", category: "mid", aliases: ["91", "8109"] },
-            { shortCode: "41", webtimeCode: "8110", timeRange: "10:00-19:00", label: "เข้างาน 10:00 เลิก 19:00", category: "mid", aliases: ["41", "8110"] },
-            { shortCode: "51", webtimeCode: "8113", timeRange: "13:00-22:00", label: "เข้างาน 13:00 เลิก 22:00", category: "night", aliases: ["51", "8113"] },
-            { shortCode: "OFF", webtimeCode: "OFF", timeRange: "วันหยุดประจำสัปดาห์", label: "วันหยุด (Day Off)", category: "off", aliases: ["OFF", "O", "X", "หยุด", "H"] },
-            { shortCode: "AL", webtimeCode: "AL", timeRange: "ลาพักร้อน", label: "ลาพักร้อน (Annual Leave)", category: "leave", aliases: ["AL", "พักร้อน", "V"] },
-            { shortCode: "SL", webtimeCode: "SL", timeRange: "ลาป่วย/ลากิจ", label: "ลาป่วย / ลากิจ", category: "leave", aliases: ["SL", "PL", "ป่วย", "กิจ"] }
+            {"shortCode":"4001","webtimeCode":"4001","timeRange":"08:00-12:00","label":"เข้า-ออก 08:00-12:00","category":"morning","aliases":["4001"]},
+            {"shortCode":"4002","webtimeCode":"4002","timeRange":"08:30-12:30","label":"เข้า-ออก 08:30-12:30","category":"morning","aliases":["4002"]},
+            {"shortCode":"4003","webtimeCode":"4003","timeRange":"09:00-13:00","label":"เข้า-ออก 09:00-13:00","category":"mid","aliases":["4003"]},
+            {"shortCode":"4004","webtimeCode":"4004","timeRange":"09:30-13:30","label":"เข้า-ออก 09:30-13:30","category":"mid","aliases":["4004"]},
+            {"shortCode":"4005","webtimeCode":"4005","timeRange":"10:00-14:00","label":"เข้า-ออก 10:00-14:00","category":"mid","aliases":["4005"]},
+            {"shortCode":"4006","webtimeCode":"4006","timeRange":"10:30-14:30","label":"เข้า-ออก 10:30-14:30","category":"mid","aliases":["4006"]},
+            {"shortCode":"4007","webtimeCode":"4007","timeRange":"11:00-15:00","label":"เข้า-ออก 11:00-15:00","category":"mid","aliases":["4007"]},
+            {"shortCode":"4008","webtimeCode":"4008","timeRange":"11:30-15:30","label":"เข้า-ออก 11:30-15:30","category":"mid","aliases":["4008"]},
+            {"shortCode":"4009","webtimeCode":"4009","timeRange":"12:00-16:00","label":"เข้า-ออก 12:00-16:00","category":"night","aliases":["4009"]},
+            {"shortCode":"4010","webtimeCode":"4010","timeRange":"12:30-16:30","label":"เข้า-ออก 12:30-16:30","category":"night","aliases":["4010"]},
+            {"shortCode":"4011","webtimeCode":"4011","timeRange":"13:00-17:00","label":"เข้า-ออก 13:00-17:00","category":"night","aliases":["4011"]},
+            {"shortCode":"4012","webtimeCode":"4012","timeRange":"13:30-17:30","label":"เข้า-ออก 13:30-17:30","category":"night","aliases":["4012"]},
+            {"shortCode":"4013","webtimeCode":"4013","timeRange":"14:00-18:00","label":"เข้า-ออก 14:00-18:00","category":"night","aliases":["4013"]},
+            {"shortCode":"4014","webtimeCode":"4014","timeRange":"14:30-18:30","label":"เข้า-ออก 14:30-18:30","category":"night","aliases":["4014"]},
+            {"shortCode":"4015","webtimeCode":"4015","timeRange":"15:00-19:00","label":"เข้า-ออก 15:00-19:00","category":"night","aliases":["4015"]},
+            {"shortCode":"4016","webtimeCode":"4016","timeRange":"15:30-19:30","label":"เข้า-ออก 15:30-19:30","category":"night","aliases":["4016"]},
+            {"shortCode":"4017","webtimeCode":"4017","timeRange":"16:00-20:00","label":"เข้า-ออก 16:00-20:00","category":"night","aliases":["4017"]},
+            {"shortCode":"4018","webtimeCode":"4018","timeRange":"16:30-20:30","label":"เข้า-ออก 16:30-20:30","category":"night","aliases":["4018"]},
+            {"shortCode":"4019","webtimeCode":"4019","timeRange":"17:00-21:00","label":"เข้า-ออก 17:00-21:00","category":"night","aliases":["4019"]},
+            {"shortCode":"4020","webtimeCode":"4020","timeRange":"17:30-21:30","label":"เข้า-ออก 17:30-21:30","category":"night","aliases":["4020"]},
+            {"shortCode":"4021","webtimeCode":"4021","timeRange":"18:00-22:00","label":"เข้า-ออก 18:00-22:00","category":"night","aliases":["4021"]},
+            {"shortCode":"4022","webtimeCode":"4022","timeRange":"18:30-22:30","label":"เข้า-ออก 18:30-22:30","category":"night","aliases":["4022"]},
+            {"shortCode":"4023","webtimeCode":"4023","timeRange":"19:00-23:00","label":"เข้า-ออก 19:00-23:00","category":"night","aliases":["4023"]},
+            {"shortCode":"4024","webtimeCode":"4024","timeRange":"19:30-23:30","label":"เข้า-ออก 19:30-23:30","category":"night","aliases":["4024"]},
+            {"shortCode":"4025","webtimeCode":"4025","timeRange":"20:00-00:00","label":"เข้า-ออก 20:00-00:00","category":"night","aliases":["4025"]},
+            {"shortCode":"4026","webtimeCode":"4026","timeRange":"20:30-00:30","label":"เข้า-ออก 20:30-00:30","category":"night","aliases":["4026"]},
+            {"shortCode":"4027","webtimeCode":"4027","timeRange":"21:00-01:00","label":"เข้า-ออก 21:00-01:00","category":"night","aliases":["4027"]},
+            {"shortCode":"5001","webtimeCode":"5001","timeRange":"06:00-11:00","label":"เข้า-ออก 06:00-11:00","category":"morning","aliases":["5001"]},
+            {"shortCode":"5002","webtimeCode":"5002","timeRange":"06:30-11:30","label":"เข้า-ออก 06:30-11:30","category":"morning","aliases":["5002"]},
+            {"shortCode":"5003","webtimeCode":"5003","timeRange":"07:00-12:00","label":"เข้า-ออก 07:00-12:00","category":"morning","aliases":["5003"]},
+            {"shortCode":"5004","webtimeCode":"5004","timeRange":"07:30-12:30","label":"เข้า-ออก 07:30-12:30","category":"morning","aliases":["5004"]},
+            {"shortCode":"5005","webtimeCode":"5005","timeRange":"08:00-13:00","label":"เข้า-ออก 08:00-13:00","category":"morning","aliases":["5005"]},
+            {"shortCode":"5006","webtimeCode":"5006","timeRange":"08:30-13:30","label":"เข้า-ออก 08:30-13:30","category":"morning","aliases":["5006"]},
+            {"shortCode":"5007","webtimeCode":"5007","timeRange":"09:00-14:00","label":"เข้า-ออก 09:00-14:00","category":"mid","aliases":["5007"]},
+            {"shortCode":"5008","webtimeCode":"5008","timeRange":"09:30-14:30","label":"เข้า-ออก 09:30-14:30","category":"mid","aliases":["5008"]},
+            {"shortCode":"5009","webtimeCode":"5009","timeRange":"10:00-15:00","label":"เข้า-ออก 10:00-15:00","category":"mid","aliases":["5009"]},
+            {"shortCode":"5010","webtimeCode":"5010","timeRange":"10:30-15:30","label":"เข้า-ออก 10:30-15:30","category":"mid","aliases":["5010"]},
+            {"shortCode":"5011","webtimeCode":"5011","timeRange":"11:00-16:00","label":"เข้า-ออก 11:00-16:00","category":"mid","aliases":["5011"]},
+            {"shortCode":"5012","webtimeCode":"5012","timeRange":"11:30-16:30","label":"เข้า-ออก 11:30-16:30","category":"mid","aliases":["5012"]},
+            {"shortCode":"5013","webtimeCode":"5013","timeRange":"12:00-17:00","label":"เข้า-ออก 12:00-17:00","category":"night","aliases":["5013"]},
+            {"shortCode":"5014","webtimeCode":"5014","timeRange":"12:30-17:30","label":"เข้า-ออก 12:30-17:30","category":"night","aliases":["5014"]},
+            {"shortCode":"5015","webtimeCode":"5015","timeRange":"13:00-18:00","label":"เข้า-ออก 13:00-18:00","category":"night","aliases":["5015"]},
+            {"shortCode":"5016","webtimeCode":"5016","timeRange":"13:30-18:30","label":"เข้า-ออก 13:30-18:30","category":"night","aliases":["5016"]},
+            {"shortCode":"5017","webtimeCode":"5017","timeRange":"14:00-19:00","label":"เข้า-ออก 14:00-19:00","category":"night","aliases":["5017"]},
+            {"shortCode":"5018","webtimeCode":"5018","timeRange":"14:30-19:30","label":"เข้า-ออก 14:30-19:30","category":"night","aliases":["5018"]},
+            {"shortCode":"5019","webtimeCode":"5019","timeRange":"15:00-20:00","label":"เข้า-ออก 15:00-20:00","category":"night","aliases":["5019"]},
+            {"shortCode":"5020","webtimeCode":"5020","timeRange":"15:30-20:30","label":"เข้า-ออก 15:30-20:30","category":"night","aliases":["5020"]},
+            {"shortCode":"5021","webtimeCode":"5021","timeRange":"16:00-21:00","label":"เข้า-ออก 16:00-21:00","category":"night","aliases":["5021"]},
+            {"shortCode":"5022","webtimeCode":"5022","timeRange":"16:30-21:30","label":"เข้า-ออก 16:30-21:30","category":"night","aliases":["5022"]},
+            {"shortCode":"5023","webtimeCode":"5023","timeRange":"17:00-22:00","label":"เข้า-ออก 17:00-22:00","category":"night","aliases":["5023"]},
+            {"shortCode":"5024","webtimeCode":"5024","timeRange":"17:30-22:30","label":"เข้า-ออก 17:30-22:30","category":"night","aliases":["5024"]},
+            {"shortCode":"5025","webtimeCode":"5025","timeRange":"18:00-23:00","label":"เข้า-ออก 18:00-23:00","category":"night","aliases":["5025"]},
+            {"shortCode":"5026","webtimeCode":"5026","timeRange":"18:30-23:30","label":"เข้า-ออก 18:30-23:30","category":"night","aliases":["5026"]},
+            {"shortCode":"5027","webtimeCode":"5027","timeRange":"19:00-00:00","label":"เข้า-ออก 19:00-00:00","category":"night","aliases":["5027"]},
+            {"shortCode":"5028","webtimeCode":"5028","timeRange":"19:30-00:30","label":"เข้า-ออก 19:30-00:30","category":"night","aliases":["5028"]},
+            {"shortCode":"5029","webtimeCode":"5029","timeRange":"20:00-01:00","label":"เข้า-ออก 20:00-01:00","category":"night","aliases":["5029"]},
+            {"shortCode":"6101","webtimeCode":"6101","timeRange":"08:00-15:00","label":"เข้า-ออก 08:00-15:00","category":"morning","aliases":["6101"]},
+            {"shortCode":"6102","webtimeCode":"6102","timeRange":"08:30-15:30","label":"เข้า-ออก 08:30-15:30","category":"morning","aliases":["6102"]},
+            {"shortCode":"6103","webtimeCode":"6103","timeRange":"09:00-16:00","label":"เข้า-ออก 09:00-16:00","category":"mid","aliases":["6103"]},
+            {"shortCode":"6104","webtimeCode":"6104","timeRange":"09:30-16:30","label":"เข้า-ออก 09:30-16:30","category":"mid","aliases":["6104"]},
+            {"shortCode":"6105","webtimeCode":"6105","timeRange":"10:00-17:00","label":"เข้า-ออก 10:00-17:00","category":"mid","aliases":["6105"]},
+            {"shortCode":"6106","webtimeCode":"6106","timeRange":"10:30-17:30","label":"เข้า-ออก 10:30-17:30","category":"mid","aliases":["6106"]},
+            {"shortCode":"6107","webtimeCode":"6107","timeRange":"11:00-18:00","label":"เข้า-ออก 11:00-18:00","category":"mid","aliases":["6107"]},
+            {"shortCode":"6108","webtimeCode":"6108","timeRange":"11:30-18:30","label":"เข้า-ออก 11:30-18:30","category":"mid","aliases":["6108"]},
+            {"shortCode":"6109","webtimeCode":"6109","timeRange":"12:00-19:00","label":"เข้า-ออก 12:00-19:00","category":"night","aliases":["6109"]},
+            {"shortCode":"6110","webtimeCode":"6110","timeRange":"12:30-19:30","label":"เข้า-ออก 12:30-19:30","category":"night","aliases":["6110"]},
+            {"shortCode":"6111","webtimeCode":"6111","timeRange":"13:00-20:00","label":"เข้า-ออก 13:00-20:00","category":"night","aliases":["6111"]},
+            {"shortCode":"6112","webtimeCode":"6112","timeRange":"13:30-20:30","label":"เข้า-ออก 13:30-20:30","category":"night","aliases":["6112"]},
+            {"shortCode":"6113","webtimeCode":"6113","timeRange":"14:00-21:00","label":"เข้า-ออก 14:00-21:00","category":"night","aliases":["6113"]},
+            {"shortCode":"6114","webtimeCode":"6114","timeRange":"14:30-21:30","label":"เข้า-ออก 14:30-21:30","category":"night","aliases":["6114"]},
+            {"shortCode":"6115","webtimeCode":"6115","timeRange":"15:00-22:00","label":"เข้า-ออก 15:00-22:00","category":"night","aliases":["6115"]},
+            {"shortCode":"6116","webtimeCode":"6116","timeRange":"15:30-22:30","label":"เข้า-ออก 15:30-22:30","category":"night","aliases":["6116"]},
+            {"shortCode":"6117","webtimeCode":"6117","timeRange":"16:00-23:00","label":"เข้า-ออก 16:00-23:00","category":"night","aliases":["6117"]},
+            {"shortCode":"6118","webtimeCode":"6118","timeRange":"16:30-23:30","label":"เข้า-ออก 16:30-23:30","category":"night","aliases":["6118"]},
+            {"shortCode":"6119","webtimeCode":"6119","timeRange":"17:00-00:00","label":"เข้า-ออก 17:00-00:00","category":"night","aliases":["6119"]},
+            {"shortCode":"6120","webtimeCode":"6120","timeRange":"17:30-00:30","label":"เข้า-ออก 17:30-00:30","category":"night","aliases":["6120"]},
+            {"shortCode":"6121","webtimeCode":"6121","timeRange":"06:00-13:00","label":"เข้า-ออก 06:00-13:00","category":"morning","aliases":["6121"]},
+            {"shortCode":"6122","webtimeCode":"6122","timeRange":"06:30-13:30","label":"เข้า-ออก 06:30-13:30","category":"morning","aliases":["6122"]},
+            {"shortCode":"6123","webtimeCode":"6123","timeRange":"07:00-14:00","label":"เข้า-ออก 07:00-14:00","category":"morning","aliases":["6123"]},
+            {"shortCode":"6124","webtimeCode":"6124","timeRange":"07:30-14:30","label":"เข้า-ออก 07:30-14:30","category":"morning","aliases":["6124"]},
+            {"shortCode":"6125","webtimeCode":"6125","timeRange":"20:00-03:00","label":"เข้า-ออก 20:00-03:00","category":"night","aliases":["6125"]},
+            {"shortCode":"6126","webtimeCode":"6126","timeRange":"21:00-04:00","label":"เข้า-ออก 21:00-04:00","category":"night","aliases":["6126"]},
+            {"shortCode":"6127","webtimeCode":"6127","timeRange":"18:00-01:00","label":"เข้า-ออก 18:00-01:00","category":"night","aliases":["6127"]},
+            {"shortCode":"6128","webtimeCode":"6128","timeRange":"19:00-01:00","label":"เข้า-ออก 19:00-01:00","category":"night","aliases":["6128"]},
+            {"shortCode":"6201","webtimeCode":"6201","timeRange":"10:00-18:00","label":"เข้า-ออก 10:00-18:00","category":"mid","aliases":["6201"]},
+            {"shortCode":"6202","webtimeCode":"6202","timeRange":"11:00-19:00","label":"เข้า-ออก 11:00-19:00","category":"mid","aliases":["6202"]},
+            {"shortCode":"6203","webtimeCode":"6203","timeRange":"12:00-20:00","label":"เข้า-ออก 12:00-20:00","category":"night","aliases":["6203"]},
+            {"shortCode":"6204","webtimeCode":"6204","timeRange":"13:00-21:00","label":"เข้า-ออก 13:00-21:00","category":"night","aliases":["6204"]},
+            {"shortCode":"6205","webtimeCode":"6205","timeRange":"14:00-22:00","label":"เข้า-ออก 14:00-22:00","category":"night","aliases":["6205"]},
+            {"shortCode":"8100","webtimeCode":"8100","timeRange":"04:00-13:00","label":"เข้า-ออก 04:00-13:00","category":"morning","aliases":["8100"]},
+            {"shortCode":"8101","webtimeCode":"8101","timeRange":"05:00-14:00","label":"เข้า-ออก 05:00-14:00","category":"morning","aliases":["8101"]},
+            {"shortCode":"8102","webtimeCode":"8102","timeRange":"05:30-14:30","label":"เข้า-ออก 05:30-14:30","category":"morning","aliases":["8102"]},
+            {"shortCode":"8103","webtimeCode":"8103","timeRange":"06:00-15:00","label":"เข้า-ออก 06:00-15:00","category":"morning","aliases":["8103"]},
+            {"shortCode":"8104","webtimeCode":"8104","timeRange":"06:30-15:30","label":"เข้า-ออก 06:30-15:30","category":"morning","aliases":["8104"]},
+            {"shortCode":"8105","webtimeCode":"8105","timeRange":"07:00-16:00","label":"เข้า-ออก 07:00-16:00","category":"morning","aliases":["8105"]},
+            {"shortCode":"8106","webtimeCode":"8106","timeRange":"07:30-16:30","label":"เข้า-ออก 07:30-16:30","category":"morning","aliases":["8106"]},
+            {"shortCode":"81","webtimeCode":"8107","timeRange":"08:00-17:00","label":"เข้า-ออก 08:00-17:00","category":"morning","aliases":["81","8107"]},
+            {"shortCode":"8108","webtimeCode":"8108","timeRange":"08:30-17:30","label":"เข้า-ออก 08:30-17:30","category":"morning","aliases":["8108"]},
+            {"shortCode":"91","webtimeCode":"8109","timeRange":"09:00-18:00","label":"เข้า-ออก 09:00-18:00","category":"mid","aliases":["91","8109"]},
+            {"shortCode":"8110","webtimeCode":"8110","timeRange":"09:30-18:30","label":"เข้า-ออก 09:30-18:30","category":"mid","aliases":["8110"]},
+            {"shortCode":"41","webtimeCode":"8111","timeRange":"10:00-19:00","label":"เข้า-ออก 10:00-19:00","category":"mid","aliases":["41","8111"]},
+            {"shortCode":"8112","webtimeCode":"8112","timeRange":"10:30-19:30","label":"เข้า-ออก 10:30-19:30","category":"mid","aliases":["8112"]},
+            {"shortCode":"51","webtimeCode":"8113","timeRange":"11:00-20:00","label":"เข้า-ออก 11:00-20:00","category":"mid","aliases":["51","8113"]},
+            {"shortCode":"8114","webtimeCode":"8114","timeRange":"11:30-20:30","label":"เข้า-ออก 11:30-20:30","category":"mid","aliases":["8114"]},
+            {"shortCode":"61","webtimeCode":"8115","timeRange":"12:00-21:00","label":"เข้า-ออก 12:00-21:00","category":"night","aliases":["61","8115"]},
+            {"shortCode":"8116","webtimeCode":"8116","timeRange":"12:30-21:30","label":"เข้า-ออก 12:30-21:30","category":"night","aliases":["8116"]},
+            {"shortCode":"11","webtimeCode":"8117","timeRange":"13:00-22:00","label":"เข้า-ออก 13:00-22:00","category":"night","aliases":["11","8117"]},
+            {"shortCode":"8118","webtimeCode":"8118","timeRange":"13:30-22:30","label":"เข้า-ออก 13:30-22:30","category":"night","aliases":["8118"]},
+            {"shortCode":"8119","webtimeCode":"8119","timeRange":"14:00-23:00","label":"เข้า-ออก 14:00-23:00","category":"night","aliases":["8119"]},
+            {"shortCode":"8120","webtimeCode":"8120","timeRange":"14:30-23:30","label":"เข้า-ออก 14:30-23:30","category":"night","aliases":["8120"]},
+            {"shortCode":"8121","webtimeCode":"8121","timeRange":"15:00-00:00","label":"เข้า-ออก 15:00-00:00","category":"night","aliases":["8121"]},
+            {"shortCode":"8122","webtimeCode":"8122","timeRange":"15:30-00:30","label":"เข้า-ออก 15:30-00:30","category":"night","aliases":["8122"]},
+            {"shortCode":"8123","webtimeCode":"8123","timeRange":"16:00-01:00","label":"เข้า-ออก 16:00-01:00","category":"night","aliases":["8123"]},
+            {"shortCode":"8124","webtimeCode":"8124","timeRange":"16:30-01:30","label":"เข้า-ออก 16:30-01:30","category":"night","aliases":["8124"]},
+            {"shortCode":"8125","webtimeCode":"8125","timeRange":"17:00-02:00","label":"เข้า-ออก 17:00-02:00","category":"night","aliases":["8125"]},
+            {"shortCode":"8126","webtimeCode":"8126","timeRange":"18:00-03:00","label":"เข้า-ออก 18:00-03:00","category":"night","aliases":["8126"]},
+            {"shortCode":"8127","webtimeCode":"8127","timeRange":"19:00-04:00","label":"เข้า-ออก 19:00-04:00","category":"night","aliases":["8127"]},
+            {"shortCode":"8128","webtimeCode":"8128","timeRange":"20:00-05:00","label":"เข้า-ออก 20:00-05:00","category":"night","aliases":["8128"]},
+            {"shortCode":"8129","webtimeCode":"8129","timeRange":"21:00-06:00","label":"เข้า-ออก 21:00-06:00","category":"night","aliases":["8129"]},
+            {"shortCode":"8130","webtimeCode":"8130","timeRange":"08:00-17:00","label":"เข้า-ออก 08:00-17:00","category":"morning","aliases":["8130"]},
+            {"shortCode":"8131","webtimeCode":"8131","timeRange":"23:00-08:00","label":"เข้า-ออก 23:00-08:00","category":"night","aliases":["8131"]},
+            {"shortCode":"8132","webtimeCode":"8132","timeRange":"18:30-03:30","label":"เข้า-ออก 18:30-03:30","category":"night","aliases":["8132"]},
+            {"shortCode":"8133","webtimeCode":"8133","timeRange":"23:59-09:00","label":"เข้า-ออก 23:59-09:00","category":"night","aliases":["8133"]},
+            {"shortCode":"8201","webtimeCode":"8201","timeRange":"05:00-15:00","label":"เข้า-ออก 05:00-15:00","category":"morning","aliases":["8201"]},
+            {"shortCode":"8202","webtimeCode":"8202","timeRange":"05:30-15:30","label":"เข้า-ออก 05:30-15:30","category":"morning","aliases":["8202"]},
+            {"shortCode":"8203","webtimeCode":"8203","timeRange":"06:00-16:00","label":"เข้า-ออก 06:00-16:00","category":"morning","aliases":["8203"]},
+            {"shortCode":"8204","webtimeCode":"8204","timeRange":"06:30-16:30","label":"เข้า-ออก 06:30-16:30","category":"morning","aliases":["8204"]},
+            {"shortCode":"8205","webtimeCode":"8205","timeRange":"07:00-17:00","label":"เข้า-ออก 07:00-17:00","category":"morning","aliases":["8205"]},
+            {"shortCode":"8206","webtimeCode":"8206","timeRange":"07:30-17:30","label":"เข้า-ออก 07:30-17:30","category":"morning","aliases":["8206"]},
+            {"shortCode":"82","webtimeCode":"8207","timeRange":"08:00-18:00","label":"เข้า-ออก 08:00-18:00","category":"morning","aliases":["82","8207"]},
+            {"shortCode":"8208","webtimeCode":"8208","timeRange":"08:30-18:30","label":"เข้า-ออก 08:30-18:30","category":"morning","aliases":["8208"]},
+            {"shortCode":"92","webtimeCode":"8209","timeRange":"09:00-19:00","label":"เข้า-ออก 09:00-19:00","category":"mid","aliases":["92","8209"]},
+            {"shortCode":"8210","webtimeCode":"8210","timeRange":"09:30-19:30","label":"เข้า-ออก 09:30-19:30","category":"mid","aliases":["8210"]},
+            {"shortCode":"42","webtimeCode":"8211","timeRange":"10:00-20:00","label":"เข้า-ออก 10:00-20:00","category":"mid","aliases":["42","8211"]},
+            {"shortCode":"8212","webtimeCode":"8212","timeRange":"10:30-20:30","label":"เข้า-ออก 10:30-20:30","category":"mid","aliases":["8212"]},
+            {"shortCode":"52","webtimeCode":"8213","timeRange":"11:00-21:00","label":"เข้า-ออก 11:00-21:00","category":"mid","aliases":["52","8213"]},
+            {"shortCode":"8214","webtimeCode":"8214","timeRange":"11:30-21:30","label":"เข้า-ออก 11:30-21:30","category":"mid","aliases":["8214"]},
+            {"shortCode":"62","webtimeCode":"8215","timeRange":"12:00-22:00","label":"เข้า-ออก 12:00-22:00","category":"night","aliases":["62","8215"]},
+            {"shortCode":"8216","webtimeCode":"8216","timeRange":"12:30-22:30","label":"เข้า-ออก 12:30-22:30","category":"night","aliases":["8216"]},
+            {"shortCode":"12","webtimeCode":"8217","timeRange":"13:00-23:00","label":"เข้า-ออก 13:00-23:00","category":"night","aliases":["12","8217"]},
+            {"shortCode":"8218","webtimeCode":"8218","timeRange":"13:30-23:30","label":"เข้า-ออก 13:30-23:30","category":"night","aliases":["8218"]},
+            {"shortCode":"8219","webtimeCode":"8219","timeRange":"14:00-00:00","label":"เข้า-ออก 14:00-00:00","category":"night","aliases":["8219"]},
+            {"shortCode":"8220","webtimeCode":"8220","timeRange":"14:30-00:30","label":"เข้า-ออก 14:30-00:30","category":"night","aliases":["8220"]},
+            {"shortCode":"8221","webtimeCode":"8221","timeRange":"15:00-01:00","label":"เข้า-ออก 15:00-01:00","category":"night","aliases":["8221"]},
+            {"shortCode":"A","webtimeCode":"A","timeRange":"08:00-17:00","label":"A ขาดงาน","category":"leave","aliases":["A"]},
+            {"shortCode":"B","webtimeCode":"B","timeRange":"08:00-17:00","label":"ลาเดือนเกิด","category":"leave","aliases":["B"]},
+            {"shortCode":"E","webtimeCode":"E","timeRange":"08:00-17:00","label":"ลา Extra","category":"leave","aliases":["E"]},
+            {"shortCode":"H","webtimeCode":"H","timeRange":"08:00-17:00","label":"วันหยุด","category":"off","aliases":["H","OFF","หยุด"]},
+            {"shortCode":"L","webtimeCode":"L","timeRange":"08:00-17:00","label":"L ลากิจ","category":"leave","aliases":["L","ลากิจ"]},
+            {"shortCode":"L012","webtimeCode":"L012","timeRange":"08:00-17:00","label":"ลาสมรส","category":"leave","aliases":["L012"]},
+            {"shortCode":"L013","webtimeCode":"L013","timeRange":"08:00-17:00","label":"ลางานศพ","category":"leave","aliases":["L013"]},
+            {"shortCode":"L017","webtimeCode":"L017","timeRange":"08:00-17:00","label":"ลาอุปสมบท","category":"leave","aliases":["L017"]},
+            {"shortCode":"L018","webtimeCode":"L018","timeRange":"08:00-17:00","label":"ลาเพื่อดูแลบุตร","category":"leave","aliases":["L018"]},
+            {"shortCode":"L-SD","webtimeCode":"L-SD","timeRange":"08:00-17:00","label":"ลากิจพิเศษ (น้ำท่วม) รายวัน","category":"leave","aliases":["L-SD"]},
+            {"shortCode":"L-SM","webtimeCode":"L-SM","timeRange":"08:00-17:00","label":"ลากิจพิเศษ (น้ำท่วม) รายเดือน","category":"leave","aliases":["L-SM"]},
+            {"shortCode":"LW","webtimeCode":"LW","timeRange":"08:00-17:00","label":"LW กิจไม่รับค่าจ้าง","category":"leave","aliases":["LW"]},
+            {"shortCode":"M","webtimeCode":"M","timeRange":"08:00-17:00","label":"ลาคลอด","category":"leave","aliases":["M"]},
+            {"shortCode":"S","webtimeCode":"S","timeRange":"08:00-17:00","label":"S (ลาป่วยมีใบแพทย์)","category":"leave","aliases":["S","SL","ป่วย"]},
+            {"shortCode":"S005","webtimeCode":"S005","timeRange":"08:30-18:00","label":"Office","category":"morning","aliases":["S005"]},
+            {"shortCode":"S006","webtimeCode":"S006","timeRange":"07:30-17:00","label":"Office WH","category":"morning","aliases":["S006"]},
+            {"shortCode":"S007","webtimeCode":"S007","timeRange":"09:00-18:30","label":"Office09.00-18.30","category":"mid","aliases":["S007"]},
+            {"shortCode":"SN","webtimeCode":"SN","timeRange":"08:00-17:00","label":"SN ลาป่วยไม่มีใบแพทย์","category":"leave","aliases":["SN"]},
+            {"shortCode":"T","webtimeCode":"T","timeRange":"09:00-18:00","label":"T(OFFICE)","category":"mid","aliases":["T"]},
+            {"shortCode":"V","webtimeCode":"V","timeRange":"08:00-17:00","label":"V(พักร้อน)","category":"leave","aliases":["V","AL","พักร้อน"]},
+            {"shortCode":"W01","webtimeCode":"W01","timeRange":"06:30-16:30","label":"W06:30-15:30","category":"morning","aliases":["W01"]},
+            {"shortCode":"W02","webtimeCode":"W02","timeRange":"07:00-16:00","label":"W07:00-16:00","category":"morning","aliases":["W02"]},
+            {"shortCode":"W03","webtimeCode":"W03","timeRange":"08:00-18:00","label":"W08:00-18:00","category":"morning","aliases":["W03"]},
+            {"shortCode":"W04","webtimeCode":"W04","timeRange":"08:30-18:30","label":"W08:30-18:30","category":"morning","aliases":["W04"]},
+            {"shortCode":"WB","webtimeCode":"WB","timeRange":"08:00-17:00","label":"พักงาน","category":"leave","aliases":["WB"]}
         ];
 
         let state = {
@@ -504,8 +667,23 @@
 
         function renderShiftLegend() {
             const container = document.getElementById("shiftLegendList");
+            const countLabel = document.getElementById("legendCountLabel");
+            const filterText = (document.getElementById("legendSearchInput")?.value || "").trim().toLowerCase();
+
+            if (countLabel) countLabel.textContent = state.shiftLegend.length;
             container.innerHTML = "";
+
+            let shown = 0;
             state.shiftLegend.forEach((item, idx) => {
+                const match = !filterText ||
+                    (item.shortCode || "").toLowerCase().includes(filterText) ||
+                    (item.webtimeCode || "").toLowerCase().includes(filterText) ||
+                    (item.timeRange || "").toLowerCase().includes(filterText) ||
+                    (item.label || "").toLowerCase().includes(filterText);
+                if (!match) return;
+                if (!filterText && shown >= 120) return;
+                shown++;
+
                 const row = document.createElement("div");
                 row.className = "grid grid-cols-12 items-center gap-1.5 bg-slate-50 p-1.5 rounded-lg border border-slate-200";
                 row.innerHTML = `
@@ -545,7 +723,7 @@
         }
 
         function addShiftCodeRule() {
-            state.shiftLegend.push({ shortCode: "61", webtimeCode: "8114", timeRange: "14:00-23:00", label: "กะใหม่", category: "night", aliases: ["61", "8114"] });
+            state.shiftLegend.unshift({ shortCode: "61", webtimeCode: "8115", timeRange: "12:00-21:00", label: "กะใหม่", category: "night", aliases: ["61", "8115"] });
             saveShiftLegend();
             renderShiftLegend();
             showToast("เพิ่มรหัสกะใหม่เรียบร้อย", "success");
@@ -559,11 +737,12 @@
         }
 
         function resetShiftLegendDefault() {
+            localStorage.removeItem(STORAGE_KEY_LEGEND);
             state.shiftLegend = JSON.parse(JSON.stringify(DEFAULT_SHIFT_LEGEND));
             saveShiftLegend();
             renderShiftLegend();
             renderScheduleTable();
-            showToast("คืนค่าตารางรหัสกะเรียบร้อย", "info");
+            showToast("คืนค่าตารางรหัสกะครบทั้ง 169 รายการเรียบร้อย", "info");
         }
 
         function setupDragAndDrop() {
@@ -664,8 +843,8 @@
             loadingEl.classList.remove("hidden");
 
             const legendText = state.shiftLegend
-                .map(s => `- รหัสย่อ "${s.shortCode}" -> รหัส Webtime "${s.webtimeCode}" (${s.timeRange || s.label})`)
-                .join("\n");
+                .map(s => `${s.shortCode}->${s.webtimeCode}(${s.timeRange || s.label})`)
+                .join(", ");
 
             const systemPrompt = `คุณคือผู้เชี่ยวชาญการอ่านตารางกะการทำงาน (Shift Schedule OCR) ของร้านอาหาร Sukishi
 อ่านรูปภาพตารางกะทีละคนและทีละเลขวันอย่างแม่นยำ ห้ามคืนค่ากะว่างถ้าในช่องมีตัวเลขหรือตัวอักษรปรากฏอยู่
@@ -673,9 +852,9 @@
 กฎสำคัญ:
 1. พนักงานแต่ละคนอาจมีแถวย่อย Change / Brake / OT ต่อท้าย ให้ดึงรหัสกะจากแถวหลักของคนนั้น และหากมีการขีดฆ่าแล้วเขียนรหัสใหม่ทับ ให้อ่านรหัสใหม่ที่ถูกต้อง
 2. คืนค่ากะของแต่ละคนใน "entries" เป็นรายการคู่ {"day": "21", "shift": "61"} ให้ครบทุกวันที่มีรหัสกะในแถวหลักของคนนั้น ห้ามปล่อย entries เป็นลิสต์ว่างเมื่อมีรหัสกะในภาพ
-3. แยก "empId" (รหัสพนักงาน เช่น 565206, 572441, 610161, 611202, 690207) ออกจากชื่อเสมอ
-4. หากวันไหนมีรอยขีดฆ่า ลายมือทับซ้อน หรืออ่านไม่ชัวร์ ให้ใส่เลขวันนั้น (เช่น "10", "26") ลงใน "uncertainDays"
-5. รหัสกะที่พบบ่อยในใบตารางกะนี้ ได้แก่ 61, 81, 82, 51, 52, 41, H, V, A (แปลงตามตารางด้านล่าง):
+3. แยก "empId" (รหัสพนักงาน 6 หลัก) ออกจากชื่อเสมอ
+4. หากวันไหนมีรอยขีดฆ่า ลายมือทับซ้อน หรืออ่านไม่ชัวร์ ให้ใส่เลขวันนั้นลงใน "uncertainDays"
+5. ตารางรหัสกะอ้างอิง:
 ${legendText}`;
 
             const responseSchema = {
@@ -928,8 +1107,8 @@ ${legendText}`;
                 days: ["1", "2", "3", "4", "5", "6", "7", "8"],
                 dayNames: ["อ.", "พ.", "พฤ.", "ศ.", "ส.", "อา.", "จ.", "อ."],
                 employees: [
-                    { empId: "565206", name: "มกร แซ่ออง", dept: "ทีมแก๊ส", shifts: ["8107", "8107", "8207", "OFF", "8109", "8110", "8110", "8107"], uncertainIndices: [] },
-                    { empId: "610161", name: "พนัชกร มหาผล", dept: "ทีมแก๊ส", shifts: ["8109", "OFF", "8107", "8107", "8207", "8113", "8109", "8109"], uncertainIndices: [] }
+                    { empId: "565206", name: "มกร แซ่ออง", dept: "ทีมแก๊ส", shifts: ["8107", "8107", "8207", "H", "8109", "8111", "8115", "8107"], uncertainIndices: [] },
+                    { empId: "610161", name: "พนัชกร มหาผล", dept: "ทีมแก๊ส", shifts: ["8109", "H", "8107", "8107", "8213", "8113", "8109", "8109"], uncertainIndices: [] }
                 ]
             };
             updateDepartmentFilter();
@@ -1119,7 +1298,7 @@ ${legendText}`;
                 });
             });
             renderScheduleTable();
-            showToast(`แปลงรหัสกะเป็นรหัส 4 หลักเรียบร้อย (${convertedCount} ช่อง)`, "success");
+            showToast(`แปลงรหัสกะเป็นรหัส Webtime เรียบร้อย (${convertedCount} ช่อง)`, "success");
         }
 
         function addEmployeeRow() {
@@ -1191,7 +1370,7 @@ ${legendText}`;
                     if (!dayKey || !isDayAllowedByMonthCut(dayKey, effectiveCut)) return;
                     const normalized = normalizeShiftCode(code);
                     if (!normalized) return;
-                    if (offHandling === "skipOff" && normalized === "OFF") return;
+                    if (offHandling === "skipOff" && (normalized === "H" || normalized === "OFF")) return;
                     dayMap[dayKey] = normalized;
                 });
                 return { empId: e.empId.trim(), name: e.name.trim(), days: dayMap };
