@@ -42,7 +42,6 @@
             outline: 2px solid #e11d48;
             background-color: #ffffff;
         }
-        /* Pan & Zoom Image Viewport */
         #imageViewport {
             cursor: grab;
             user-select: none;
@@ -50,6 +49,9 @@
         }
         #imageViewport.is-dragging {
             cursor: grabbing;
+        }
+        #imageViewport.is-cropping {
+            cursor: crosshair;
         }
     </style>
 </head>
@@ -63,7 +65,7 @@
                 </div>
                 <div>
                     <h1 class="font-bold text-sm sm:text-base tracking-tight">ระบบอ่านตารางกะ &amp; ส่งเข้า WebKa.aspx</h1>
-                    <p class="text-[11px] text-slate-400">สแกนรูปตารางกะรายวัน • แปลงรหัส Webtime อัตโนมัติ • ล็อกคอลัมน์รหัสและชื่อ</p>
+                    <p class="text-[11px] text-slate-400">สแกนรูปตารางกะรายวัน • ครอปเฉพาะส่วนได้ • แปลงรหัส Webtime อัตโนมัติ</p>
                 </div>
             </div>
 
@@ -96,17 +98,27 @@
 
     <!-- Main Content -->
     <main class="max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-5 space-y-5 flex-1">
-        <!-- Top Grid: Image Upload & Pan/Zoom Viewer (7 cols) + Shift Legend (5 cols) -->
+        <!-- Top Grid: Image Upload & Pan/Zoom/Crop Viewer (7 cols) + Shift Legend (5 cols) -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <!-- Left Column: Image Upload & Interactive Pan/Zoom Viewer -->
+            <!-- Left Column: Image Upload & Interactive Viewer -->
             <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
                 <div class="px-5 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70">
                     <div class="flex items-center gap-2">
                         <span class="w-6 h-6 rounded-full bg-rose-600 text-white text-xs font-bold flex items-center justify-center">1</span>
-                        <h2 class="font-bold text-slate-800 text-sm sm:text-base">อัปโหลด / ดูขยายตารางกะ</h2>
+                        <h2 class="font-bold text-slate-800 text-sm sm:text-base">อัปโหลด / ครอป / ดูขยายตารางกะ</h2>
                     </div>
 
                     <div id="imageControls" class="hidden flex-wrap items-center gap-1.5">
+                        <button type="button" id="toggleCropBtn" onclick="toggleCropMode()" title="ลากกรอบเลือกเฉพาะส่วนที่ต้องการสแกน"
+                                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-[11px] font-bold cursor-pointer transition">
+                            <i data-lucide="crop" class="w-3.5 h-3.5"></i>
+                            <span id="cropBtnLabel">ลากกรอบครอป</span>
+                        </button>
+                        <button type="button" id="clearCropBtn" onclick="clearCropSelection()" title="ยกเลิกกรอบครอป"
+                                class="hidden px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 text-[11px] font-semibold cursor-pointer">
+                            ล้างกรอบ
+                        </button>
+                        <div class="h-4 w-px bg-slate-200 mx-0.5"></div>
                         <button type="button" onclick="changeZoom(-0.25)" title="ย่อภาพ" class="p-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 cursor-pointer">
                             <i data-lucide="zoom-out" class="w-3.5 h-3.5"></i>
                         </button>
@@ -114,7 +126,7 @@
                         <button type="button" onclick="changeZoom(0.25)" title="ขยายภาพ" class="p-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 cursor-pointer">
                             <i data-lucide="zoom-in" class="w-3.5 h-3.5"></i>
                         </button>
-                        <button type="button" onclick="resetImageView()" title="พอดีกรอบ (100%)" class="px-2 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-700 cursor-pointer">
+                        <button type="button" onclick="resetImageView()" title="พอดีกรอบ" class="px-2 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-700 cursor-pointer">
                             พอดีกรอบ
                         </button>
                         <div class="h-4 w-px bg-slate-200 mx-0.5"></div>
@@ -139,7 +151,7 @@
                             <i data-lucide="camera" class="w-7 h-7"></i>
                         </div>
                         <p class="text-sm sm:text-base font-bold text-slate-800">คลิกเพื่อถ่ายภาพ หรือลากไฟล์ตารางกะมาวางที่นี่</p>
-                        <p class="text-xs text-slate-500 mt-1 max-w-md">ถ่ายให้เห็นรหัสพนักงาน 6 หลัก หัวเดือน และรหัสกะชัดเจน (แนะนำแบ่งสแกนทีละ 2–3 คนหากลายมือแน่น)</p>
+                        <p class="text-xs text-slate-500 mt-1 max-w-md">ถ่ายให้เห็นรหัสพนักงาน 6 หลัก หัวเดือน และรหัสกะชัดเจน หรือกด "ลากกรอบครอป" เพื่อซูมสแกนเฉพาะส่วนได้</p>
                         <div class="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-900 text-white text-xs font-medium shadow-sm">
                             <i data-lucide="upload" class="w-3.5 h-3.5"></i>
                             <span>เลือกไฟล์รูปภาพ</span>
@@ -147,22 +159,27 @@
                     </div>
 
                     <div id="previewContainer" class="hidden flex-col gap-3">
-                        <!-- Scrollable & Draggable Viewport: เริ่มต้นที่ top-left เสมอ เลื่อนดูได้ครบทั้งภาพไม่ล็อคขอบบน -->
+                        <div id="cropStatusBar" class="hidden items-center justify-between bg-rose-50 border border-rose-200 text-rose-800 px-3 py-2 rounded-lg text-xs">
+                            <span id="cropStatusText" class="font-semibold">เลือกกรอบครอปแล้ว</span>
+                            <button type="button" onclick="clearCropSelection()" class="underline font-bold hover:text-rose-950 cursor-pointer">สแกนทั้งภาพแทน</button>
+                        </div>
+
                         <div id="imageViewport" class="relative bg-slate-900 rounded-xl overflow-auto h-[380px] border border-slate-300">
                             <div id="imageStage" class="relative min-w-full min-h-full inline-block">
                                 <img id="previewImg" src="" alt="ตัวอย่างตารางกะ" draggable="false" class="block max-w-none origin-top-left">
+                                <div id="cropBox" class="hidden absolute border-2 border-amber-400 bg-amber-300/20 shadow-[0_0_0_9999px_rgba(15,23,42,0.45)] pointer-events-none z-10"></div>
                             </div>
                         </div>
 
                         <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
                             <div class="text-xs text-slate-500 flex items-center gap-1.5">
                                 <i data-lucide="move" class="w-4 h-4 text-rose-500 shrink-0"></i>
-                                <span>ซูมขยายแล้ว <strong>คลิกค้างลากภาพ</strong> (หรือหมุนลูกกลิ้งเมาส์ + Shift) เพื่อเลื่อนตรวจดูได้ครบทุกมุม</span>
+                                <span><strong>คลิกค้างลากภาพ</strong> เพื่อเลื่อนดูได้ทุกมุม หรือกด <strong>ลากกรอบครอป</strong> เพื่อเลือกเฉพาะแถว/วันที่ที่ต้องการ</span>
                             </div>
                             <button id="scanBtn" type="button" onclick="analyzeScheduleImage()"
                                     class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-sm transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
                                 <i data-lucide="scan-line" class="w-4 h-4"></i>
-                                <span>ให้ AI อ่านและสะสมเข้าตาราง</span>
+                                <span id="scanBtnLabel">ให้ AI อ่านและสะสมเข้าตาราง</span>
                             </button>
                         </div>
                     </div>
@@ -171,7 +188,7 @@
                         <div class="inline-block w-10 h-10 border-4 border-rose-200 border-t-rose-600 rounded-full animate-spin"></div>
                         <div>
                             <p class="text-sm font-bold text-slate-800">กำลังอ่านลายมือ รหัส 6 หลัก และจับคู่กะรายวัน...</p>
-                            <p class="text-xs text-slate-500 mt-0.5">ตรวจสอบแถวหลัก รอยขีดฆ่า และเทียบรหัสกะเป็นรหัส Webtime 4 หลัก</p>
+                            <p class="text-xs text-slate-500 mt-0.5">ตรวจสอบคอลัมน์แนวตั้ง รอยขีดฆ่า และรหัสที่คล้ายกัน</p>
                         </div>
                     </div>
                 </div>
@@ -576,6 +593,8 @@
             naturalHeight: 0,
             rotation: 0,
             zoom: 1,
+            cropMode: false,
+            cropRect: null,
             shiftLegend: loadShiftLegend(),
             schedule: {
                 period: "รอบวันที่ 21 เดือนก่อนหน้า – 20 เดือนปัจจุบัน",
@@ -642,7 +661,7 @@
             renderShiftLegend();
             loadDemoSchedule(true);
             setupDragAndDrop();
-            setupImagePanAndZoom();
+            setupImagePanCropAndZoom();
         });
 
         function renderShiftLegend() {
@@ -739,49 +758,155 @@
             });
         }
 
-        /* ระบบจับลากภาพ (Pan) และซูมที่เลื่อนได้ครบทุกขอบไม่ล็อคด้านบน */
-        function setupImagePanAndZoom() {
+        function setupImagePanCropAndZoom() {
             const viewport = document.getElementById("imageViewport");
-            if (!viewport) return;
+            const stage = document.getElementById("imageStage");
+            if (!viewport || !stage) return;
 
-            let isPanning = false;
-            let startX = 0;
-            let startY = 0;
+            let mode = null;
+            let startClientX = 0;
+            let startClientY = 0;
             let startScrollLeft = 0;
             let startScrollTop = 0;
+            let cropAnchorX = 0;
+            let cropAnchorY = 0;
+
+            function getStageCoords(clientX, clientY) {
+                const rect = stage.getBoundingClientRect();
+                const maxW = stage.clientWidth || rect.width;
+                const maxH = stage.clientHeight || rect.height;
+                const x = Math.max(0, Math.min(maxW, clientX - rect.left));
+                const y = Math.max(0, Math.min(maxH, clientY - rect.top));
+                return { x, y };
+            }
 
             viewport.addEventListener("mousedown", e => {
-                if (e.button !== 0) return;
-                isPanning = true;
-                viewport.classList.add("is-dragging");
-                startX = e.clientX;
-                startY = e.clientY;
-                startScrollLeft = viewport.scrollLeft;
-                startScrollTop = viewport.scrollTop;
+                if (e.button !== 0 || !state.naturalWidth) return;
+
+                if (state.cropMode) {
+                    mode = "crop";
+                    const pt = getStageCoords(e.clientX, e.clientY);
+                    cropAnchorX = pt.x;
+                    cropAnchorY = pt.y;
+                    state.cropRect = { x: pt.x, y: pt.y, w: 0, h: 0 };
+                    renderCropBoxUI();
+                    e.preventDefault();
+                } else {
+                    mode = "pan";
+                    viewport.classList.add("is-dragging");
+                    startClientX = e.clientX;
+                    startClientY = e.clientY;
+                    startScrollLeft = viewport.scrollLeft;
+                    startScrollTop = viewport.scrollTop;
+                }
             });
 
             window.addEventListener("mousemove", e => {
-                if (!isPanning) return;
-                e.preventDefault();
-                const dx = e.clientX - startX;
-                const dy = e.clientY - startY;
-                viewport.scrollLeft = startScrollLeft - dx;
-                viewport.scrollTop = startScrollTop - dy;
+                if (!mode) return;
+
+                if (mode === "pan") {
+                    e.preventDefault();
+                    viewport.scrollLeft = startScrollLeft - (e.clientX - startClientX);
+                    viewport.scrollTop = startScrollTop - (e.clientY - startClientY);
+                } else if (mode === "crop") {
+                    e.preventDefault();
+                    const pt = getStageCoords(e.clientX, e.clientY);
+                    const x = Math.min(cropAnchorX, pt.x);
+                    const y = Math.min(cropAnchorY, pt.y);
+                    const w = Math.abs(pt.x - cropAnchorX);
+                    const h = Math.abs(pt.y - cropAnchorY);
+                    state.cropRect = { x, y, w, h };
+                    renderCropBoxUI();
+                }
             });
 
             window.addEventListener("mouseup", () => {
-                if (!isPanning) return;
-                isPanning = false;
-                viewport.classList.remove("is-dragging");
+                if (!mode) return;
+                if (mode === "pan") {
+                    viewport.classList.remove("is-dragging");
+                } else if (mode === "crop") {
+                    if (!state.cropRect || state.cropRect.w < 16 || state.cropRect.h < 16) {
+                        state.cropRect = null;
+                        renderCropBoxUI();
+                    } else {
+                        setCropMode(false);
+                        updateScanButtonUI();
+                    }
+                }
+                mode = null;
             });
 
-            /* รองรับ Ctrl + Wheel เพื่อซูมเข้า-ออกตรงจุด */
             viewport.addEventListener("wheel", e => {
                 if (e.ctrlKey || e.metaKey) {
                     e.preventDefault();
                     changeZoom(e.deltaY < 0 ? 0.2 : -0.2);
                 }
             }, { passive: false });
+        }
+
+        function setCropMode(active) {
+            state.cropMode = active;
+            const viewport = document.getElementById("imageViewport");
+            const btn = document.getElementById("toggleCropBtn");
+            const label = document.getElementById("cropBtnLabel");
+            if (!viewport || !btn || !label) return;
+
+            if (active) {
+                viewport.classList.add("is-cropping");
+                btn.className = "inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-600 text-white border border-rose-700 text-[11px] font-bold cursor-pointer transition shadow-sm";
+                label.textContent = "กำลังลากกรอบ...";
+            } else {
+                viewport.classList.remove("is-cropping");
+                btn.className = "inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-[11px] font-bold cursor-pointer transition";
+                label.textContent = "ลากกรอบครอป";
+            }
+        }
+
+        function toggleCropMode() {
+            setCropMode(!state.cropMode);
+            if (state.cropMode) {
+                showToast("ลากเมาส์ครอบเฉพาะส่วนตารางกะที่ต้องการสแกน", "info");
+            }
+        }
+
+        function clearCropSelection() {
+            state.cropRect = null;
+            setCropMode(false);
+            renderCropBoxUI();
+            updateScanButtonUI();
+        }
+
+        function renderCropBoxUI() {
+            const box = document.getElementById("cropBox");
+            const bar = document.getElementById("cropStatusBar");
+            const textEl = document.getElementById("cropStatusText");
+            const clearBtn = document.getElementById("clearCropBtn");
+            if (!box) return;
+
+            if (!state.cropRect || state.cropRect.w < 4 || state.cropRect.h < 4) {
+                box.classList.add("hidden");
+                if (bar) { bar.classList.add("hidden"); bar.classList.remove("flex"); }
+                if (clearBtn) clearBtn.classList.add("hidden");
+                return;
+            }
+
+            box.classList.remove("hidden");
+            box.style.left = `${Math.round(state.cropRect.x)}px`;
+            box.style.top = `${Math.round(state.cropRect.y)}px`;
+            box.style.width = `${Math.round(state.cropRect.w)}px`;
+            box.style.height = `${Math.round(state.cropRect.h)}px`;
+
+            if (bar) { bar.classList.remove("hidden"); bar.classList.add("flex"); }
+            if (clearBtn) clearBtn.classList.remove("hidden");
+            if (textEl) {
+                textEl.textContent = `เลือกกรอบครอปแล้ว (${Math.round(state.cropRect.w)} × ${Math.round(state.cropRect.h)} px) — จะส่งเฉพาะส่วนนี้ไปให้ AI อ่าน`;
+            }
+        }
+
+        function updateScanButtonUI() {
+            const label = document.getElementById("scanBtnLabel");
+            if (!label) return;
+            label.textContent = state.cropRect ? "สแกนเฉพาะกรอบที่เลือก" : "ให้ AI อ่านและสะสมเข้าตาราง";
         }
 
         function processImageFile(file) {
@@ -796,6 +921,10 @@
                 state.imageMimeType = file.type;
                 state.rotation = 0;
                 state.zoom = 1;
+                state.cropRect = null;
+                setCropMode(false);
+                renderCropBoxUI();
+                updateScanButtonUI();
 
                 const img = document.getElementById("previewImg");
                 img.onload = () => {
@@ -810,7 +939,7 @@
                 document.getElementById("previewContainer").classList.add("flex");
                 document.getElementById("imageControls").classList.remove("hidden");
                 document.getElementById("imageControls").classList.add("flex");
-                showToast("อัปโหลดรูปภาพเรียบร้อย กดสแกนหรือซูมลากดูรายละเอียดได้เลย", "success");
+                showToast("อัปโหลดรูปภาพเรียบร้อย กดสแกนหรือลากกรอบครอปได้เลย", "success");
             };
             reader.readAsDataURL(file);
         }
@@ -829,6 +958,9 @@
             const availH = Math.max(viewport.clientHeight - 16, 260);
             const fitScale = Math.min(availW / effW, availH / effH, 1);
             state.zoom = Math.max(0.25, Number(fitScale.toFixed(2)));
+            state.cropRect = null;
+            renderCropBoxUI();
+            updateScanButtonUI();
             renderImageViewport();
             viewport.scrollTo(0, 0);
         }
@@ -845,12 +977,22 @@
             const nextZoom = Math.min(3.5, Math.max(0.25, Number((prevZoom + delta).toFixed(2))));
             if (nextZoom === prevZoom) return;
 
-            /* รักษาตำแหน่งกึ่งกลางจอขณะซูมเข้า-ออก */
+            const ratio = nextZoom / prevZoom;
+            if (state.cropRect) {
+                state.cropRect = {
+                    x: state.cropRect.x * ratio,
+                    y: state.cropRect.y * ratio,
+                    w: state.cropRect.w * ratio,
+                    h: state.cropRect.h * ratio
+                };
+            }
+
             const centerX = (viewport.scrollLeft + viewport.clientWidth / 2) / prevZoom;
             const centerY = (viewport.scrollTop + viewport.clientHeight / 2) / prevZoom;
 
             state.zoom = nextZoom;
             renderImageViewport();
+            renderCropBoxUI();
 
             viewport.scrollLeft = Math.max(0, centerX * nextZoom - viewport.clientWidth / 2);
             viewport.scrollTop = Math.max(0, centerY * nextZoom - viewport.clientHeight / 2);
@@ -858,6 +1000,9 @@
 
         function rotateImage(deg) {
             state.rotation = ((state.rotation + deg) % 360 + 360) % 360;
+            state.cropRect = null;
+            renderCropBoxUI();
+            updateScanButtonUI();
             renderImageViewport();
         }
 
@@ -874,7 +1019,6 @@
             img.style.width = `${w}px`;
             img.style.height = `${h}px`;
 
-            /* คำนวณกรอบกล่อง (stage) ตามมุมหมุนจริง ทำให้ scrollLeft/scrollTop เลื่อนถึงขอบบนสุด-ซ้ายสุดได้เสมอ */
             if (rot === 90) {
                 stage.style.width = `${h}px`;
                 stage.style.height = `${w}px`;
@@ -896,6 +1040,64 @@
             if (label) label.textContent = `${Math.round(state.zoom * 100)}%`;
         }
 
+        function buildScanImagePayload() {
+            const imgEl = document.getElementById("previewImg");
+            const stageEl = document.getElementById("imageStage");
+            if (!imgEl || !imgEl.complete || !state.naturalWidth) {
+                return { base64: state.imageBase64, mimeType: state.imageMimeType };
+            }
+
+            const rot = state.rotation;
+            const isRotated = (rot % 180) === 90;
+            const fullW = isRotated ? state.naturalHeight : state.naturalWidth;
+            const fullH = isRotated ? state.naturalWidth : state.naturalHeight;
+
+            let sx = 0, sy = 0, sw = fullW, sh = fullH;
+            if (state.cropRect && state.cropRect.w >= 16 && state.cropRect.h >= 16) {
+                const stageW = stageEl.clientWidth || 1;
+                const stageH = stageEl.clientHeight || 1;
+                sx = Math.max(0, Math.round((state.cropRect.x / stageW) * fullW));
+                sy = Math.max(0, Math.round((state.cropRect.y / stageH) * fullH));
+                sw = Math.min(fullW - sx, Math.round((state.cropRect.w / stageW) * fullW));
+                sh = Math.min(fullH - sy, Math.round((state.cropRect.h / stageH) * fullH));
+            }
+
+            if (rot === 0 && sx === 0 && sy === 0 && sw === fullW && sh === fullH) {
+                return { base64: state.imageBase64, mimeType: state.imageMimeType };
+            }
+
+            const fullCanvas = document.createElement("canvas");
+            fullCanvas.width = fullW;
+            fullCanvas.height = fullH;
+            const fCtx = fullCanvas.getContext("2d");
+
+            fCtx.save();
+            if (rot === 90) {
+                fCtx.translate(fullW, 0);
+                fCtx.rotate(Math.PI / 2);
+            } else if (rot === 180) {
+                fCtx.translate(fullW, fullH);
+                fCtx.rotate(Math.PI);
+            } else if (rot === 270) {
+                fCtx.translate(0, fullH);
+                fCtx.rotate(-Math.PI / 2);
+            }
+            fCtx.drawImage(imgEl, 0, 0, state.naturalWidth, state.naturalHeight);
+            fCtx.restore();
+
+            const outCanvas = document.createElement("canvas");
+            outCanvas.width = Math.max(1, sw);
+            outCanvas.height = Math.max(1, sh);
+            const oCtx = outCanvas.getContext("2d");
+            oCtx.drawImage(fullCanvas, sx, sy, sw, sh, 0, 0, outCanvas.width, outCanvas.height);
+
+            const dataUrl = outCanvas.toDataURL("image/jpeg", 0.92);
+            return {
+                base64: dataUrl.slice(dataUrl.indexOf(",") + 1),
+                mimeType: "image/jpeg"
+            };
+        }
+
         function clearImage() {
             state.imageBase64 = null;
             state.imageMimeType = null;
@@ -903,6 +1105,10 @@
             state.naturalHeight = 0;
             state.rotation = 0;
             state.zoom = 1;
+            state.cropRect = null;
+            setCropMode(false);
+            renderCropBoxUI();
+            updateScanButtonUI();
             document.getElementById("fileInput").value = "";
             document.getElementById("previewImg").src = "";
             document.getElementById("previewContainer").classList.add("hidden");
@@ -916,6 +1122,22 @@
             const s = (dayVal ?? "").toString().trim();
             const n = parseInt(s, 10);
             return Number.isNaN(n) ? s : String(n);
+        }
+
+        function buildCompactLegendReference() {
+            const seen = new Set();
+            const pairs = [];
+            state.shiftLegend.forEach(s => {
+                const sc = (s.shortCode || "").trim().toUpperCase();
+                const wc = (s.webtimeCode || "").trim().toUpperCase();
+                const tr = (s.timeRange || "").trim();
+                const sig = `${sc}=>${wc}`;
+                if (sig && !seen.has(sig)) {
+                    seen.add(sig);
+                    pairs.push(sc === wc ? `${wc}(${tr})` : `${sc}->${wc}(${tr})`);
+                }
+            });
+            return pairs.join(" | ");
         }
 
         async function analyzeScheduleImage() {
@@ -935,20 +1157,25 @@
             scanBtn.disabled = true;
             loadingEl.classList.remove("hidden");
 
-            const legendText = state.shiftLegend
-                .map(s => `${s.shortCode}->${s.webtimeCode}(${s.timeRange || s.label})`)
-                .join(", ");
+            const imagePayload = buildScanImagePayload();
+            const legendText = buildCompactLegendReference();
 
-            /* ตัด field แผนกออกทั้งจาก prompt และ schema เพื่อประหยัดโทเคน */
             const systemPrompt = `คุณคือผู้เชี่ยวชาญการอ่านตารางกะการทำงาน (Shift Schedule OCR) ของร้านอาหาร Sukishi
 อ่านรูปภาพตารางกะทีละคนและทีละเลขวันอย่างแม่นยำ ห้ามคืนค่ากะว่างถ้าในช่องมีตัวเลขหรือตัวอักษรปรากฏอยู่
 
-กฎสำคัญ:
-1. พนักงานแต่ละคนอาจมีแถวย่อย Change / Brake / OT ต่อท้าย ให้ดึงรหัสกะจากแถวหลักของคนนั้น และหากมีการขีดฆ่าแล้วเขียนรหัสใหม่ทับ ให้อ่านรหัสใหม่ที่ถูกต้อง
-2. คืนค่ากะของแต่ละคนใน "entries" เป็นรายการคู่ {"day": "21", "shift": "61"} ให้ครบทุกวันที่มีรหัสกะในแถวหลักของคนนั้น ห้ามปล่อย entries เป็นลิสต์ว่างเมื่อมีรหัสกะในภาพ
-3. แยก "empId" (รหัสพนักงาน 6 หลัก) ออกจากชื่อเสมอ ไม่ต้องดึงชื่อแผนก
-4. หากวันไหนมีรอยขีดฆ่า ลายมือทับซ้อน หรืออ่านไม่ชัวร์ ให้ใส่เลขวันนั้นลงใน "uncertainDays"
-5. ตารางรหัสกะอ้างอิง:
+กฎความแม่นยำสำคัญ:
+1. จับคู่คอลัมน์แนวตั้งให้ตรงกับเลขวันที่บนหัวตารางเสมอ ตรวจแนวตั้งจากหัววันลงมาหาแถวพนักงาน ห้ามขยับคอลัมน์เยื้องซ้ายหรือขวา 1 วัน
+2. พนักงานแต่ละคนอาจมีแถวย่อย Change / Brake / OT ต่อท้าย ให้ดึงรหัสกะจากแถวหลักของคนนั้น และหากมีการขีดฆ่าแล้วเขียนรหัสใหม่ทับ ให้อ่านรหัสใหม่ที่ถูกต้อง
+3. แยกแยะคู่ตัวเลขและตัวอักษรที่ลายมือคล้ายกันให้ระมัดระวังเป็นพิเศษ:
+   - "81" (08:00-17:00) vs "82" (08:00-18:00)
+   - "61" (12:00-21:00) vs "11" (13:00-22:00) vs "51" (11:00-20:00)
+   - "91" (09:00-18:00) vs "41" (10:00-19:00)
+   - "8107" vs "8207" / "8115" vs "8117" / "8109" vs "8111"
+   - ตัวอักษรหยุด/ลา: "H", "V", "S", "SN", "L", "LW", "B", "E", "A"
+4. คืนค่ากะของแต่ละคนใน "entries" เป็นรายการคู่ {"day": "21", "shift": "61"} ให้ครบทุกวันที่มีรหัสกะในแถวหลักของคนนั้น ห้ามปล่อย entries เป็นลิสต์ว่างเมื่อมีรหัสกะในภาพ
+5. แยก "empId" (รหัสพนักงาน 6 หลัก) ออกจากชื่อเสมอ ไม่ต้องดึงชื่อแผนก
+6. หากวันไหนมีรอยขีดฆ่า ลายมือทับซ้อน หรือคลุมเครือระหว่างรหัสที่คล้ายกัน ให้ใส่เลขวันนั้นลงใน "uncertainDays"
+7. รหัสกะที่ใช้งานจริงในระบบ:
 ${legendText}`;
 
             const responseSchema = {
@@ -989,7 +1216,7 @@ ${legendText}`;
                     role: "user",
                     parts: [
                         { text: systemPrompt },
-                        { inlineData: { mimeType: state.imageMimeType, data: state.imageBase64 } }
+                        { inlineData: { mimeType: imagePayload.mimeType, data: imagePayload.base64 } }
                     ]
                 }],
                 generationConfig: {
@@ -1046,7 +1273,7 @@ ${legendText}`;
                 };
 
                 applyExtractedSchedule(normalizedData, true);
-                showToast(`อ่านตารางกะแบบจับคู่รายวันสำเร็จ (${normalizedData.employees.length} คน)`, "success");
+                showToast(`อ่านตารางกะสำเร็จ (${normalizedData.employees.length} คน)`, "success");
             } catch (err) {
                 console.error("OCR Error:", err);
                 showToast("เกิดข้อผิดพลาดในการอ่านภาพ: " + err.message, "error");
@@ -1158,13 +1385,11 @@ ${legendText}`;
             return document.getElementById("monthCutFilter")?.value || "CYCLE_21_20";
         }
 
-        /* ตรวจสอบช่วงวันที่ตาม 3 รูปแบบที่เป็นทางการ */
         function isDayAllowedByMonthCut(dayStr, mode = "CYCLE_21_20") {
             const num = parseInt(dayStr, 10);
             if (Number.isNaN(num)) return true;
             if (mode === "RANGE_1_20") return num >= 1 && num <= 20;
             if (mode === "RANGE_21_END") return num >= 21 && num <= 31;
-            /* CYCLE_21_20: 21 เดือนก่อนหน้า ถึง 20 เดือนปัจจุบัน (ครอบคลุม 1-31 ทั้งรอบ) */
             return num >= 1 && num <= 31;
         }
 
