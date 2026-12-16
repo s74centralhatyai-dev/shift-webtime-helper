@@ -11,38 +11,27 @@
             position: sticky;
             left: 0;
             z-index: 20;
-            min-width: 112px;
-            width: 112px;
+            min-width: 118px;
+            width: 118px;
             background-color: #ffffff;
             box-shadow: 2px 0 4px -2px rgba(15, 23, 42, 0.12);
         }
         .sticky-col-2 {
             position: sticky;
-            left: 112px;
+            left: 118px;
             z-index: 20;
-            min-width: 185px;
-            width: 185px;
-            background-color: #ffffff;
-            box-shadow: 2px 0 4px -2px rgba(15, 23, 42, 0.12);
-        }
-        .sticky-col-3 {
-            position: sticky;
-            left: 297px;
-            z-index: 20;
-            min-width: 120px;
-            width: 120px;
+            min-width: 210px;
+            width: 210px;
             background-color: #ffffff;
             box-shadow: 2px 0 6px -2px rgba(15, 23, 42, 0.18);
         }
         thead .sticky-col-1,
-        thead .sticky-col-2,
-        thead .sticky-col-3 {
+        thead .sticky-col-2 {
             z-index: 30;
             background-color: #f1f5f9;
         }
         tbody tr:hover .sticky-col-1,
-        tbody tr:hover .sticky-col-2,
-        tbody tr:hover .sticky-col-3 {
+        tbody tr:hover .sticky-col-2 {
             background-color: #f8fafc;
         }
         .uncertain-cell {
@@ -52,6 +41,15 @@
         .shift-cell-input:focus {
             outline: 2px solid #e11d48;
             background-color: #ffffff;
+        }
+        /* Pan & Zoom Image Viewport */
+        #imageViewport {
+            cursor: grab;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        #imageViewport.is-dragging {
+            cursor: grabbing;
         }
     </style>
 </head>
@@ -65,7 +63,7 @@
                 </div>
                 <div>
                     <h1 class="font-bold text-sm sm:text-base tracking-tight">ระบบอ่านตารางกะ &amp; ส่งเข้า WebKa.aspx</h1>
-                    <p class="text-[11px] text-slate-400">สแกนรูปตารางกะรายวัน • แปลงรหัส Webtime อัตโนมัติ • ล็อกคอลัมน์หลัก</p>
+                    <p class="text-[11px] text-slate-400">สแกนรูปตารางกะรายวัน • แปลงรหัส Webtime อัตโนมัติ • ล็อกคอลัมน์รหัสและชื่อ</p>
                 </div>
             </div>
 
@@ -98,25 +96,33 @@
 
     <!-- Main Content -->
     <main class="max-w-[1600px] w-full mx-auto px-4 sm:px-6 py-5 space-y-5 flex-1">
-        <!-- Top Grid: Image Upload (7 cols) + Shift Legend (5 cols) -->
+        <!-- Top Grid: Image Upload & Pan/Zoom Viewer (7 cols) + Shift Legend (5 cols) -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-            <!-- Left Column: Image Upload & Scan -->
+            <!-- Left Column: Image Upload & Interactive Pan/Zoom Viewer -->
             <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col overflow-hidden">
-                <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+                <div class="px-5 py-3.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70">
                     <div class="flex items-center gap-2">
                         <span class="w-6 h-6 rounded-full bg-rose-600 text-white text-xs font-bold flex items-center justify-center">1</span>
-                        <h2 class="font-bold text-slate-800 text-sm sm:text-base">อัปโหลด / ถ่ายภาพตารางกะ</h2>
+                        <h2 class="font-bold text-slate-800 text-sm sm:text-base">อัปโหลด / ดูขยายตารางกะ</h2>
                     </div>
 
-                    <div id="imageControls" class="hidden items-center gap-1.5">
+                    <div id="imageControls" class="hidden flex-wrap items-center gap-1.5">
+                        <button type="button" onclick="changeZoom(-0.25)" title="ย่อภาพ" class="p-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 cursor-pointer">
+                            <i data-lucide="zoom-out" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <span id="zoomLevelLabel" class="text-xs font-mono font-bold text-slate-700 min-w-[44px] text-center">100%</span>
+                        <button type="button" onclick="changeZoom(0.25)" title="ขยายภาพ" class="p-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 cursor-pointer">
+                            <i data-lucide="zoom-in" class="w-3.5 h-3.5"></i>
+                        </button>
+                        <button type="button" onclick="resetImageView()" title="พอดีกรอบ (100%)" class="px-2 py-1 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-[11px] font-semibold text-slate-700 cursor-pointer">
+                            พอดีกรอบ
+                        </button>
+                        <div class="h-4 w-px bg-slate-200 mx-0.5"></div>
                         <button type="button" onclick="rotateImage(-90)" title="หมุนซ้าย 90°" class="p-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 cursor-pointer">
                             <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
                         </button>
                         <button type="button" onclick="rotateImage(90)" title="หมุนขวา 90°" class="p-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 cursor-pointer">
                             <i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>
-                        </button>
-                        <button type="button" onclick="toggleZoom()" title="ขยาย/ย่อ" class="p-1.5 rounded-lg bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 cursor-pointer">
-                            <i data-lucide="zoom-in" class="w-3.5 h-3.5"></i>
                         </button>
                         <button type="button" onclick="clearImage()" title="ลบรูปภาพ" class="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-600 cursor-pointer">
                             <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
@@ -140,15 +146,18 @@
                         </div>
                     </div>
 
-                    <div id="previewContainer" class="hidden flex-col gap-4">
-                        <div id="imageScrollBox" class="relative bg-slate-900 rounded-xl overflow-auto max-h-[340px] flex items-center justify-center p-2 border border-slate-300">
-                            <img id="previewImg" src="" alt="ตัวอย่างตารางกะ" class="max-h-[320px] object-contain transition-transform duration-200">
+                    <div id="previewContainer" class="hidden flex-col gap-3">
+                        <!-- Scrollable & Draggable Viewport: เริ่มต้นที่ top-left เสมอ เลื่อนดูได้ครบทั้งภาพไม่ล็อคขอบบน -->
+                        <div id="imageViewport" class="relative bg-slate-900 rounded-xl overflow-auto h-[380px] border border-slate-300">
+                            <div id="imageStage" class="relative min-w-full min-h-full inline-block">
+                                <img id="previewImg" src="" alt="ตัวอย่างตารางกะ" draggable="false" class="block max-w-none origin-top-left">
+                            </div>
                         </div>
 
                         <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
                             <div class="text-xs text-slate-500 flex items-center gap-1.5">
-                                <i data-lucide="sparkles" class="w-4 h-4 text-amber-500"></i>
-                                <span>สแกนแล้วจะจับคู่กะรายวันและสะสมเข้าตารางด้านล่างให้อัตโนมัติ</span>
+                                <i data-lucide="move" class="w-4 h-4 text-rose-500 shrink-0"></i>
+                                <span>ซูมขยายแล้ว <strong>คลิกค้างลากภาพ</strong> (หรือหมุนลูกกลิ้งเมาส์ + Shift) เพื่อเลื่อนตรวจดูได้ครบทุกมุม</span>
                             </div>
                             <button id="scanBtn" type="button" onclick="analyzeScheduleImage()"
                                     class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-sm transition cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
@@ -196,7 +205,7 @@
                             <div class="col-span-4">เวลาเข้า-ออก</div>
                             <div class="col-span-2 text-right">ช่วงกะ</div>
                         </div>
-                        <div id="shiftLegendList" class="space-y-1.5 max-h-[250px] overflow-y-auto pr-1 pt-1.5"></div>
+                        <div id="shiftLegendList" class="space-y-1.5 max-h-[275px] overflow-y-auto pr-1 pt-1.5"></div>
                     </div>
 
                     <div class="bg-amber-50 border border-amber-200/80 rounded-lg p-3 text-xs text-amber-900 space-y-1">
@@ -205,7 +214,7 @@
                             <span>คำแนะนำ:</span>
                         </div>
                         <p class="text-amber-800 leading-relaxed">
-                            โหลดรหัสกะ 2 หลักและ 4 หลักรวมทั้งรหัสวันหยุด/การลาจากไฟล์ <code class="bg-white px-1 rounded border border-amber-300 font-mono font-bold">กะงาน.xlsx</code> ครบทั้ง 169 รายการแล้ว สามารถพิมพ์ค้นหารหัสหรือเวลาในช่องด้านบนเพื่อตรวจสอบ/แก้ไขได้ทันที
+                            โหลดรหัสกะ 2 หลักและ 4 หลักรวมทั้งรหัสวันหยุด/การลาครบทั้ง 169 รายการแล้ว สามารถพิมพ์ค้นหารหัสหรือเวลาในช่องด้านบนเพื่อตรวจสอบหรือแก้ไขได้ทันที
                         </p>
                     </div>
                 </div>
@@ -243,26 +252,20 @@
                 </div>
             </div>
 
-            <!-- Action & Month-Cut Filter Controls -->
+            <!-- Action & Date-Range Filter Controls -->
             <div class="px-5 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 bg-white">
                 <div class="flex flex-wrap items-center gap-2">
                     <div class="relative">
                         <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                        <input type="text" id="searchInput" oninput="renderScheduleTable()" placeholder="ค้นหารหัส / ชื่อ / แผนก..."
+                        <input type="text" id="searchInput" oninput="renderScheduleTable()" placeholder="ค้นหารหัส / ชื่อพนักงาน..."
                                class="pl-9 pr-3 py-1.5 text-xs sm:text-sm border border-slate-300 rounded-lg focus:outline-none focus:border-rose-500 w-44 sm:w-56">
                     </div>
 
-                    <select id="deptFilter" onchange="renderScheduleTable()"
-                            class="px-3 py-1.5 text-xs sm:text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:border-rose-500">
-                        <option value="ALL">ทุกแผนก</option>
-                    </select>
-
-                    <select id="monthCutFilter" onchange="renderScheduleTable()" title="เลือกช่วงวันที่ตามกฎหัวเดือน"
+                    <select id="monthCutFilter" onchange="renderScheduleTable()" title="เลือกช่วงวันที่สำหรับตรวจสอบและส่งข้อมูล"
                             class="px-3 py-1.5 text-xs sm:text-sm font-semibold border border-rose-300 text-rose-900 bg-rose-50/60 rounded-lg focus:outline-none focus:border-rose-500">
-                        <option value="AUTO">ช่วงวัน: อัตโนมัติตามหัวเดือน</option>
-                        <option value="DEC_1_20">ธ.ค. : ลงเฉพาะวันที่ 1 - 20</option>
-                        <option value="NOV_21_30">พ.ย. : ลงเฉพาะวันที่ 21 - 30</option>
-                        <option value="ALL">แสดง/ลงทุกวัน (1 - 31)</option>
+                        <option value="CYCLE_21_20">ช่วงวัน: วันที่ 21 เดือนก่อนหน้า – 20 เดือนปัจจุบัน (ทั้งรอบ)</option>
+                        <option value="RANGE_1_20">ช่วงวัน: วันที่ 1 – 20 (ครึ่งเดือนหลัง)</option>
+                        <option value="RANGE_21_END">ช่วงวัน: วันที่ 21 – สิ้นเดือน (ครึ่งเดือนแรก)</option>
                     </select>
 
                     <button type="button" onclick="convertAllShortCodesInTable()" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 border border-indigo-200 transition cursor-pointer">
@@ -316,7 +319,7 @@
                     </div>
                     <div>
                         <h3 class="font-bold text-base sm:text-lg">ตัวช่วยคีย์ข้อมูลสะสมเข้า WebKa.aspx</h3>
-                        <p class="text-xs text-slate-300">ส่งรายชื่อทั้งหมดที่สะสมไว้และกรองช่วงวันที่ตามหัวเดือนให้อัตโนมัติ</p>
+                        <p class="text-xs text-slate-300">ส่งรายชื่อทั้งหมดที่สะสมไว้และกรองช่วงวันที่ตามรอบที่เลือกให้อัตโนมัติ</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeBridgeModal()" class="text-slate-400 hover:text-white p-1 rounded-lg transition cursor-pointer">
@@ -344,9 +347,9 @@
                         <label class="block text-xs font-bold text-slate-700 mb-1">ช่วงวันที่ที่จะส่งเข้า WebKa</label>
                         <select id="scriptDateCutSelect" onchange="generateWebtimeScript()" class="w-full text-xs border border-slate-300 rounded-lg px-2.5 py-2 bg-white">
                             <option value="FOLLOW_TABLE">ตามที่เลือกไว้บนตาราง</option>
-                            <option value="DEC_1_20">ธ.ค. : เฉพาะวันที่ 1 - 20</option>
-                            <option value="NOV_21_30">พ.ย. : เฉพาะวันที่ 21 - 30</option>
-                            <option value="ALL">ส่งทุกวันที่ที่มีในตาราง</option>
+                            <option value="CYCLE_21_20">21 เดือนก่อนหน้า – 20 เดือนปัจจุบัน</option>
+                            <option value="RANGE_1_20">วันที่ 1 – 20</option>
+                            <option value="RANGE_21_END">วันที่ 21 – สิ้นเดือน</option>
                         </select>
                     </div>
                     <div>
@@ -569,13 +572,15 @@
         let state = {
             imageBase64: null,
             imageMimeType: null,
+            naturalWidth: 0,
+            naturalHeight: 0,
             rotation: 0,
-            zoomed: false,
+            zoom: 1,
             shiftLegend: loadShiftLegend(),
             schedule: {
-                period: "ธันวาคม (ตัวอย่างรอบวันที่ 1 - 8)",
-                days: ["1", "2", "3", "4", "5", "6", "7", "8"],
-                dayNames: ["อ.", "พ.", "พฤ.", "ศ.", "ส.", "อา.", "จ.", "อ."],
+                period: "รอบวันที่ 21 เดือนก่อนหน้า – 20 เดือนปัจจุบัน",
+                days: ["21", "22", "23", "24", "25", "1", "2", "3"],
+                dayNames: ["พ.", "พฤ.", "ศ.", "ส.", "อา.", "อ.", "พ.", "พฤ."],
                 employees: []
             }
         };
@@ -637,6 +642,7 @@
             renderShiftLegend();
             loadDemoSchedule(true);
             setupDragAndDrop();
+            setupImagePanAndZoom();
         });
 
         function renderShiftLegend() {
@@ -733,8 +739,49 @@
             });
         }
 
-        function handleFileSelect(event) {
-            if (event.target.files?.[0]) processImageFile(event.target.files[0]);
+        /* ระบบจับลากภาพ (Pan) และซูมที่เลื่อนได้ครบทุกขอบไม่ล็อคด้านบน */
+        function setupImagePanAndZoom() {
+            const viewport = document.getElementById("imageViewport");
+            if (!viewport) return;
+
+            let isPanning = false;
+            let startX = 0;
+            let startY = 0;
+            let startScrollLeft = 0;
+            let startScrollTop = 0;
+
+            viewport.addEventListener("mousedown", e => {
+                if (e.button !== 0) return;
+                isPanning = true;
+                viewport.classList.add("is-dragging");
+                startX = e.clientX;
+                startY = e.clientY;
+                startScrollLeft = viewport.scrollLeft;
+                startScrollTop = viewport.scrollTop;
+            });
+
+            window.addEventListener("mousemove", e => {
+                if (!isPanning) return;
+                e.preventDefault();
+                const dx = e.clientX - startX;
+                const dy = e.clientY - startY;
+                viewport.scrollLeft = startScrollLeft - dx;
+                viewport.scrollTop = startScrollTop - dy;
+            });
+
+            window.addEventListener("mouseup", () => {
+                if (!isPanning) return;
+                isPanning = false;
+                viewport.classList.remove("is-dragging");
+            });
+
+            /* รองรับ Ctrl + Wheel เพื่อซูมเข้า-ออกตรงจุด */
+            viewport.addEventListener("wheel", e => {
+                if (e.ctrlKey || e.metaKey) {
+                    e.preventDefault();
+                    changeZoom(e.deltaY < 0 ? 0.2 : -0.2);
+                }
+            }, { passive: false });
         }
 
         function processImageFile(file) {
@@ -748,42 +795,114 @@
                 state.imageBase64 = dataUrl.slice(dataUrl.indexOf(",") + 1);
                 state.imageMimeType = file.type;
                 state.rotation = 0;
-                state.zoomed = false;
+                state.zoom = 1;
 
                 const img = document.getElementById("previewImg");
+                img.onload = () => {
+                    state.naturalWidth = img.naturalWidth || 800;
+                    state.naturalHeight = img.naturalHeight || 600;
+                    fitImageToViewport();
+                };
                 img.src = dataUrl;
-                img.style.transform = "rotate(0deg) scale(1)";
 
                 document.getElementById("dropZone").classList.add("hidden");
                 document.getElementById("previewContainer").classList.remove("hidden");
                 document.getElementById("previewContainer").classList.add("flex");
                 document.getElementById("imageControls").classList.remove("hidden");
                 document.getElementById("imageControls").classList.add("flex");
-                showToast("อัปโหลดรูปภาพเรียบร้อย กดสแกนเพื่อสะสมเข้าตาราง", "success");
+                showToast("อัปโหลดรูปภาพเรียบร้อย กดสแกนหรือซูมลากดูรายละเอียดได้เลย", "success");
             };
             reader.readAsDataURL(file);
         }
 
+        function handleFileSelect(event) {
+            if (event.target.files?.[0]) processImageFile(event.target.files[0]);
+        }
+
+        function fitImageToViewport() {
+            const viewport = document.getElementById("imageViewport");
+            if (!viewport || !state.naturalWidth) return;
+            const isRotated = (Math.abs(state.rotation) % 180) === 90;
+            const effW = isRotated ? state.naturalHeight : state.naturalWidth;
+            const effH = isRotated ? state.naturalWidth : state.naturalHeight;
+            const availW = Math.max(viewport.clientWidth - 16, 300);
+            const availH = Math.max(viewport.clientHeight - 16, 260);
+            const fitScale = Math.min(availW / effW, availH / effH, 1);
+            state.zoom = Math.max(0.25, Number(fitScale.toFixed(2)));
+            renderImageViewport();
+            viewport.scrollTo(0, 0);
+        }
+
+        function resetImageView() {
+            fitImageToViewport();
+        }
+
+        function changeZoom(delta) {
+            const viewport = document.getElementById("imageViewport");
+            if (!viewport || !state.naturalWidth) return;
+
+            const prevZoom = state.zoom;
+            const nextZoom = Math.min(3.5, Math.max(0.25, Number((prevZoom + delta).toFixed(2))));
+            if (nextZoom === prevZoom) return;
+
+            /* รักษาตำแหน่งกึ่งกลางจอขณะซูมเข้า-ออก */
+            const centerX = (viewport.scrollLeft + viewport.clientWidth / 2) / prevZoom;
+            const centerY = (viewport.scrollTop + viewport.clientHeight / 2) / prevZoom;
+
+            state.zoom = nextZoom;
+            renderImageViewport();
+
+            viewport.scrollLeft = Math.max(0, centerX * nextZoom - viewport.clientWidth / 2);
+            viewport.scrollTop = Math.max(0, centerY * nextZoom - viewport.clientHeight / 2);
+        }
+
         function rotateImage(deg) {
-            state.rotation = (state.rotation + deg) % 360;
-            applyImageTransform();
+            state.rotation = ((state.rotation + deg) % 360 + 360) % 360;
+            renderImageViewport();
         }
 
-        function toggleZoom() {
-            state.zoomed = !state.zoomed;
-            applyImageTransform();
-        }
-
-        function applyImageTransform() {
+        function renderImageViewport() {
+            const stage = document.getElementById("imageStage");
             const img = document.getElementById("previewImg");
-            if (img) img.style.transform = `rotate(${state.rotation}deg) scale(${state.zoomed ? 1.75 : 1})`;
+            const label = document.getElementById("zoomLevelLabel");
+            if (!stage || !img || !state.naturalWidth) return;
+
+            const w = Math.round(state.naturalWidth * state.zoom);
+            const h = Math.round(state.naturalHeight * state.zoom);
+            const rot = state.rotation;
+
+            img.style.width = `${w}px`;
+            img.style.height = `${h}px`;
+
+            /* คำนวณกรอบกล่อง (stage) ตามมุมหมุนจริง ทำให้ scrollLeft/scrollTop เลื่อนถึงขอบบนสุด-ซ้ายสุดได้เสมอ */
+            if (rot === 90) {
+                stage.style.width = `${h}px`;
+                stage.style.height = `${w}px`;
+                img.style.transform = `translate(${h}px, 0px) rotate(90deg)`;
+            } else if (rot === 180) {
+                stage.style.width = `${w}px`;
+                stage.style.height = `${h}px`;
+                img.style.transform = `translate(${w}px, ${h}px) rotate(180deg)`;
+            } else if (rot === 270) {
+                stage.style.width = `${h}px`;
+                stage.style.height = `${w}px`;
+                img.style.transform = `translate(0px, ${w}px) rotate(270deg)`;
+            } else {
+                stage.style.width = `${w}px`;
+                stage.style.height = `${h}px`;
+                img.style.transform = `translate(0px, 0px) rotate(0deg)`;
+            }
+
+            if (label) label.textContent = `${Math.round(state.zoom * 100)}%`;
         }
 
         function clearImage() {
             state.imageBase64 = null;
             state.imageMimeType = null;
+            state.naturalWidth = 0;
+            state.naturalHeight = 0;
             state.rotation = 0;
-            state.zoomed = false;
+            state.zoom = 1;
             document.getElementById("fileInput").value = "";
             document.getElementById("previewImg").src = "";
             document.getElementById("previewContainer").classList.add("hidden");
@@ -820,13 +939,14 @@
                 .map(s => `${s.shortCode}->${s.webtimeCode}(${s.timeRange || s.label})`)
                 .join(", ");
 
+            /* ตัด field แผนกออกทั้งจาก prompt และ schema เพื่อประหยัดโทเคน */
             const systemPrompt = `คุณคือผู้เชี่ยวชาญการอ่านตารางกะการทำงาน (Shift Schedule OCR) ของร้านอาหาร Sukishi
 อ่านรูปภาพตารางกะทีละคนและทีละเลขวันอย่างแม่นยำ ห้ามคืนค่ากะว่างถ้าในช่องมีตัวเลขหรือตัวอักษรปรากฏอยู่
 
 กฎสำคัญ:
 1. พนักงานแต่ละคนอาจมีแถวย่อย Change / Brake / OT ต่อท้าย ให้ดึงรหัสกะจากแถวหลักของคนนั้น และหากมีการขีดฆ่าแล้วเขียนรหัสใหม่ทับ ให้อ่านรหัสใหม่ที่ถูกต้อง
 2. คืนค่ากะของแต่ละคนใน "entries" เป็นรายการคู่ {"day": "21", "shift": "61"} ให้ครบทุกวันที่มีรหัสกะในแถวหลักของคนนั้น ห้ามปล่อย entries เป็นลิสต์ว่างเมื่อมีรหัสกะในภาพ
-3. แยก "empId" (รหัสพนักงาน 6 หลัก) ออกจากชื่อเสมอ
+3. แยก "empId" (รหัสพนักงาน 6 หลัก) ออกจากชื่อเสมอ ไม่ต้องดึงชื่อแผนก
 4. หากวันไหนมีรอยขีดฆ่า ลายมือทับซ้อน หรืออ่านไม่ชัวร์ ให้ใส่เลขวันนั้นลงใน "uncertainDays"
 5. ตารางรหัสกะอ้างอิง:
 ${legendText}`;
@@ -844,7 +964,6 @@ ${legendText}`;
                             properties: {
                                 empId: { type: "STRING" },
                                 name: { type: "STRING" },
-                                dept: { type: "STRING" },
                                 entries: {
                                     type: "ARRAY",
                                     items: {
@@ -920,7 +1039,6 @@ ${legendText}`;
                         return {
                             empId: emp.empId || "",
                             name: emp.name || "",
-                            dept: emp.dept || "ทั่วไป",
                             shifts,
                             uncertainIndices
                         };
@@ -969,14 +1087,14 @@ ${legendText}`;
         }
 
         function applyExtractedSchedule(data, appendMode = true) {
-            const incomingDays = Array.isArray(data.days) && data.days.length > 0 ? data.days.map(d => String(d).trim()) : ["1", "2", "3", "4", "5"];
+            const incomingDays = Array.isArray(data.days) && data.days.length > 0 ? data.days.map(d => String(d).trim()) : ["21", "22", "23", "24", "25"];
             const incomingDayNames = Array.isArray(data.dayNames) ? data.dayNames : incomingDays.map(() => "");
             const periodText = (data.period || "").trim();
 
             if (!appendMode || state.schedule.employees.length === 0) {
                 state.schedule.days = [...incomingDays];
                 state.schedule.dayNames = [...incomingDayNames];
-                state.schedule.period = periodText || "ตารางกะที่สแกน";
+                state.schedule.period = periodText || "รอบวันที่ 21 เดือนก่อนหน้า – 20 เดือนปัจจุบัน";
                 state.schedule.employees = [];
             } else {
                 if (periodText && !state.schedule.period.includes(periodText)) {
@@ -1000,7 +1118,6 @@ ${legendText}`;
                 const digitsOnly = (emp.empId || "").replace(/\D/g, "");
                 const cleanId = digitsOnly.length >= 4 ? digitsOnly : (emp.empId || "").trim();
                 const cleanName = (emp.name || "ไม่ระบุชื่อ").trim();
-                const cleanDept = (emp.dept || "ทั่วไป").trim();
 
                 let targetEmp = state.schedule.employees.find(e =>
                     (cleanId && e.empId && e.empId === cleanId) ||
@@ -1011,14 +1128,12 @@ ${legendText}`;
                     targetEmp = {
                         empId: cleanId,
                         name: cleanName,
-                        dept: cleanDept,
                         shifts: state.schedule.days.map(() => ""),
                         uncertainIndices: []
                     };
                     state.schedule.employees.push(targetEmp);
                 } else {
                     if (cleanId && !targetEmp.empId) targetEmp.empId = cleanId;
-                    if (cleanDept && targetEmp.dept === "ทั่วไป") targetEmp.dept = cleanDept;
                 }
 
                 incomingDays.forEach((d, i) => {
@@ -1036,72 +1151,42 @@ ${legendText}`;
                 });
             });
 
-            const monthFilterEl = document.getElementById("monthCutFilter");
-            if (monthFilterEl && monthFilterEl.value === "AUTO") {
-                if (/ธ\.?ค\.?|ธันวาคม|12\b/i.test(periodText)) {
-                    monthFilterEl.value = "DEC_1_20";
-                } else if (/พ\.?ย\.?|พฤศจิกายน|11\b/i.test(periodText)) {
-                    monthFilterEl.value = "NOV_21_30";
-                }
-            }
-
-            updateDepartmentFilter();
             renderScheduleTable();
         }
 
         function getActiveDateCutMode() {
-            const mode = document.getElementById("monthCutFilter")?.value || "AUTO";
-            if (mode !== "AUTO") return mode;
-            const p = state.schedule.period || "";
-            if (/ธ\.?ค\.?|ธันวาคม/i.test(p)) return "DEC_1_20";
-            if (/พ\.?ย\.?|พฤศจิกายน/i.test(p)) return "NOV_21_30";
-            return "ALL";
+            return document.getElementById("monthCutFilter")?.value || "CYCLE_21_20";
         }
 
-        function isDayAllowedByMonthCut(dayStr, mode = "ALL") {
+        /* ตรวจสอบช่วงวันที่ตาม 3 รูปแบบที่เป็นทางการ */
+        function isDayAllowedByMonthCut(dayStr, mode = "CYCLE_21_20") {
             const num = parseInt(dayStr, 10);
             if (Number.isNaN(num)) return true;
-            if (mode === "DEC_1_20") return num >= 1 && num <= 20;
-            if (mode === "NOV_21_30") return num >= 21 && num <= 30;
-            return true;
+            if (mode === "RANGE_1_20") return num >= 1 && num <= 20;
+            if (mode === "RANGE_21_END") return num >= 21 && num <= 31;
+            /* CYCLE_21_20: 21 เดือนก่อนหน้า ถึง 20 เดือนปัจจุบัน (ครอบคลุม 1-31 ทั้งรอบ) */
+            return num >= 1 && num <= 31;
         }
 
         function clearAllAccumulatedSchedule() {
             state.schedule.employees = [];
-            state.schedule.period = "รอบตารางกะใหม่ (สะสมรายชื่อ)";
-            updateDepartmentFilter();
+            state.schedule.period = "รอบวันที่ 21 เดือนก่อนหน้า – 20 เดือนปัจจุบัน";
             renderScheduleTable();
             showToast("ล้างตารางสะสมเรียบร้อยแล้ว", "info");
         }
 
         function loadDemoSchedule(silent = false) {
             state.schedule = {
-                period: "ธันวาคม (ตัวอย่างรอบวันที่ 1 - 8)",
-                days: ["1", "2", "3", "4", "5", "6", "7", "8"],
-                dayNames: ["อ.", "พ.", "พฤ.", "ศ.", "ส.", "อา.", "จ.", "อ."],
+                period: "รอบวันที่ 21 เดือนก่อนหน้า – 20 เดือนปัจจุบัน (ตัวอย่าง)",
+                days: ["21", "22", "23", "24", "25", "1", "2", "3"],
+                dayNames: ["พ.", "พฤ.", "ศ.", "ส.", "อา.", "อ.", "พ.", "พฤ."],
                 employees: [
-                    { empId: "565206", name: "มกร แซ่ออง", dept: "ทีมแก๊ส", shifts: ["8107", "8107", "8207", "H", "8109", "8111", "8115", "8107"], uncertainIndices: [] },
-                    { empId: "610161", name: "พนัชกร มหาผล", dept: "ทีมแก๊ส", shifts: ["8109", "H", "8107", "8107", "8213", "8113", "8109", "8109"], uncertainIndices: [] }
+                    { empId: "565206", name: "มกร แซ่ออง", shifts: ["8107", "8107", "8207", "H", "8109", "8111", "8115", "8107"], uncertainIndices: [] },
+                    { empId: "610161", name: "พนัชกร มหาผล", shifts: ["8109", "H", "8107", "8107", "8213", "8113", "8109", "8109"], uncertainIndices: [] }
                 ]
             };
-            updateDepartmentFilter();
             renderScheduleTable();
             if (!silent) showToast("โหลดข้อมูลตัวอย่างเรียบร้อย", "info");
-        }
-
-        function updateDepartmentFilter() {
-            const select = document.getElementById("deptFilter");
-            const currentVal = select.value;
-            const depts = Array.from(new Set(state.schedule.employees.map(e => e.dept).filter(Boolean)));
-            select.innerHTML = `<option value="ALL">ทุกแผนก (${state.schedule.employees.length})</option>`;
-            depts.forEach(d => {
-                const count = state.schedule.employees.filter(e => e.dept === d).length;
-                const opt = document.createElement("option");
-                opt.value = d;
-                opt.textContent = `${d} (${count})`;
-                select.appendChild(opt);
-            });
-            if (depts.includes(currentVal)) select.value = currentVal;
         }
 
         function getShiftCellStyle(code) {
@@ -1122,7 +1207,6 @@ ${legendText}`;
             const tbody = document.getElementById("scheduleTbody");
             const periodLabel = document.getElementById("schedulePeriodLabel");
             const searchQuery = (document.getElementById("searchInput")?.value || "").trim().toLowerCase();
-            const deptFilter = document.getElementById("deptFilter")?.value || "ALL";
             const activeCutMode = getActiveDateCutMode();
 
             periodLabel.textContent = `รอบตารางกะ: ${state.schedule.period}`;
@@ -1131,7 +1215,6 @@ ${legendText}`;
                 <tr>
                     <th class="py-3 px-3 font-bold text-slate-700 border-r border-slate-200 sticky-col-1">รหัส พนง.</th>
                     <th class="py-3 px-3 font-bold text-slate-700 border-r border-slate-200 sticky-col-2">ชื่อ-นามสกุล</th>
-                    <th class="py-3 px-3 font-bold text-slate-700 border-r border-slate-200 sticky-col-3">แผนก</th>
             `;
 
             state.schedule.days.forEach((day, dIdx) => {
@@ -1164,12 +1247,10 @@ ${legendText}`;
                     if (emp.uncertainIndices.includes(sIdx)) uncertainCount++;
                 });
 
-                const matchesDept = deptFilter === "ALL" || emp.dept === deptFilter;
                 const matchesSearch = !searchQuery ||
                     emp.empId.toLowerCase().includes(searchQuery) ||
-                    emp.name.toLowerCase().includes(searchQuery) ||
-                    emp.dept.toLowerCase().includes(searchQuery);
-                if (!matchesDept || !matchesSearch) return;
+                    emp.name.toLowerCase().includes(searchQuery);
+                if (!matchesSearch) return;
 
                 const tr = document.createElement("tr");
                 tr.className = "hover:bg-slate-50/90 transition";
@@ -1185,11 +1266,6 @@ ${legendText}`;
                         <input type="text" value="${escapeHtml(emp.name)}"
                                onchange="updateEmployeeField(${empIdx}, 'name', this.value)"
                                class="w-full px-2 py-1 text-xs sm:text-sm font-medium text-slate-900 border border-transparent hover:border-slate-300 focus:border-rose-500 rounded bg-transparent focus:bg-white">
-                    </td>
-                    <td class="p-1.5 border-r border-slate-200 sticky-col-3">
-                        <input type="text" value="${escapeHtml(emp.dept)}"
-                               onchange="updateEmployeeField(${empIdx}, 'dept', this.value)"
-                               class="w-full px-2 py-1 text-xs text-slate-700 border border-transparent hover:border-slate-300 focus:border-rose-500 rounded bg-transparent focus:bg-white">
                     </td>
                 `;
 
@@ -1251,7 +1327,6 @@ ${legendText}`;
 
         function updateEmployeeField(empIdx, field, value) {
             state.schedule.employees[empIdx][field] = value.trim();
-            if (field === "dept") updateDepartmentFilter();
         }
 
         function updateShiftCell(empIdx, dayIdx, value) {
@@ -1278,17 +1353,14 @@ ${legendText}`;
             state.schedule.employees.push({
                 empId: "",
                 name: "พนักงานใหม่",
-                dept: "บริการ",
                 shifts: state.schedule.days.map(() => "8107"),
                 uncertainIndices: []
             });
-            updateDepartmentFilter();
             renderScheduleTable();
         }
 
         function removeEmployeeRow(empIdx) {
             state.schedule.employees.splice(empIdx, 1);
-            updateDepartmentFilter();
             renderScheduleTable();
         }
 
@@ -1301,8 +1373,8 @@ ${legendText}`;
         }
 
         function exportToCSV() {
-            const headers = ["Employee_ID", "Name", "Department", ...state.schedule.days];
-            const rows = state.schedule.employees.map(emp => [emp.empId, emp.name, emp.dept, ...emp.shifts]);
+            const headers = ["Employee_ID", "Name", ...state.schedule.days];
+            const rows = state.schedule.employees.map(emp => [emp.empId, emp.name, ...emp.shifts]);
             const csvContent = "\uFEFF" + [headers, ...rows]
                 .map(r => r.map(v => `"${(v || "").replace(/"/g, '""')}"`).join(","))
                 .join("\n");
@@ -1329,6 +1401,12 @@ ${legendText}`;
             modal.classList.remove("flex");
         }
 
+        function getCutLabelThai(cutMode) {
+            if (cutMode === "RANGE_1_20") return "วันที่ 1 - 20";
+            if (cutMode === "RANGE_21_END") return "วันที่ 21 - สิ้นเดือน";
+            return "วันที่ 21 เดือนก่อนหน้า - 20 เดือนปัจจุบัน";
+        }
+
         function generateWebtimeScript() {
             const matchBy = document.getElementById("matchKeySelect")?.value || "empId";
             const cutOption = document.getElementById("scriptDateCutSelect")?.value || "FOLLOW_TABLE";
@@ -1351,7 +1429,7 @@ ${legendText}`;
 
             const scriptCode = `// =========================================================================
 // Sukishi Webtime Auto-Fill Helper (WebKa.aspx - จับคู่ตามตำแหน่งคอลัมน์หัวตาราง)
-// รอบตารางกะ: ${state.schedule.period} | โหมดช่วงวัน: ${effectiveCut}
+// รอบตารางกะ: ${state.schedule.period} | ช่วงวันที่: ${getCutLabelThai(effectiveCut)}
 // =========================================================================
 (function() {
     const schedules = ${JSON.stringify(employeesPayload, null, 2)};
